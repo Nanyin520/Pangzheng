@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d39">
+  <title>旁证 · 心理测评文字核对</title>
+  <style>
+/* 旁证 · 仅用本机字体和 CSS，不发送请求。
+   纸面 + 深松绿；规则层始终是实线，只有 AI 卡用虚线。 */
+:root {
+  --ink: #182b28;
+  --fg: #2e4640;
+  --muted: #52635d;
+  --faint: #66736c;
+  --rule: #d4dbd4;
+  --light: #e6ebe3;
+  --paper: #f6f7f2;
+  --field: #fafbf7;
+  --white: #fffefa;
+  --pine: #123d39;
+  --pine-hover: #0b302b;
+  --teal: #205e55;
+  --lime: #d8ecae;
+  --clay: #a04425;
+  --warm: #fff3e5;
+  --warm-rule: #e4c5ae;
+  --sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --radius: 9px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.75 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { appearance: none; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+::selection { color: var(--ink); background: var(--lime); }
+.shell { width: min(1120px, calc(100% - 72px)); margin-inline: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0; }
+.skip { position: fixed; left: 16px; top: -90px; z-index: 100; background: var(--white); color: var(--pine); padding: 12px 18px; border: 2px solid var(--teal); border-radius: var(--radius); }
+.skip:focus { top: 12px; }
+
+/* Masthead and opening */
+.masthead { color: #eef3e9; background: var(--pine); border-bottom: 1px solid #305750; }
+.masthead-inner { display: flex; align-items: center; gap: 34px; height: 80px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--serif); font-weight: 700; font-size: 25px; letter-spacing: .12em; line-height: 1; }
+.brand-mark { height: 32px; width: 29px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.brand small { display: block; font: 600 8px/1 var(--sans); letter-spacing: .2em; margin-top: 6px; opacity: .76; }
+.header-note { color: #d5e1d5; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.header-note i { display: block; width: 5px; height: 5px; background: var(--lime); border-radius: 50%; }
+.quiet-link { margin-left: auto; color: #e9f0e6; display: inline-flex; align-items: center; gap: 28px; font-size: 13px; text-underline-offset: 6px; text-decoration-color: #93aaa0; }
+.quiet-link span { font-size: 16px; line-height: 1; text-decoration: none; }
+.masthead :focus-visible { outline-color: var(--lime); }
+
+.opening { color: #f4f7eb; background: var(--pine); position: relative; overflow: hidden; }
+.opening::before { content: "异"; position: absolute; right: 7vw; top: -66px; font: 500 296px/1 var(--serif); color: #244b43; transform: rotate(-7deg); pointer-events: none; user-select: none; }
+.opening::after { content: ""; position: absolute; width: 228px; height: 228px; border: 1px solid #43695b; border-radius: 50%; right: 10vw; top: 67px; pointer-events: none; }
+.opening-grid { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 70px; padding-block: 51px 52px; position: relative; z-index: 1; }
+.eyebrow { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: .13em; }
+.eyebrow > span { display: inline-block; width: 18px; height: 1px; background: currentColor; opacity: .8; }
+.opening .eyebrow { color: var(--lime); }
+h1 { margin: 15px 0 0; font: 500 clamp(42px, 4.5vw, 62px)/1.24 var(--serif); letter-spacing: .02em; }
+h1 em { font-style: normal; color: var(--lime); }
+.hero-lede { color: #d5e3d7; font-size: 15px; line-height: 1.9; margin: 18px 0 0; }
+.hero-notes { padding-left: 42px; border-left: 1px solid #487266; }
+.notes-kicker { display: block; font-size: 11px; letter-spacing: .16em; color: var(--lime); }
+.hero-notes ol { list-style: none; margin: 16px 0 0; padding: 0; }
+.hero-notes li { display: grid; grid-template-columns: 28px 1fr; column-gap: 8px; padding: 10px 0; border-bottom: 1px solid #376055; }
+.hero-notes li > span { grid-row: span 2; line-height: 29px; color: #a4bba7; font-size: 11px; font-variant-numeric: tabular-nums; }
+.hero-notes a { font-size: 16px; text-decoration: none; line-height: 1.65; }
+.hero-notes a:hover { color: var(--lime); }
+.hero-notes small { color: #b6c9bd; font-size: 12px; }
+.hero-promise { margin: 16px 0 0; font-size: 13px; color: #d2e7bb; }
+
+/* Input, rule surface and reference */
+.workspace { padding-block: 34px 54px; }
+.panel { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--white); }
+.input-panel { padding: 26px 30px 17px; }
+.panel-head { display: flex; align-items: center; gap: 15px; margin-bottom: 19px; }
+.section-index { width: 37px; height: 37px; border: 1px solid #c8d8c8; background: #f0f4eb; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #3e6652; }
+h2 { margin: 0; font-size: 21px; line-height: 1.45; font-weight: 600; letter-spacing: .015em; }
+.panel-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+textarea { display: block; width: 100%; height: 242px; resize: vertical; padding: 17px 18px; color: var(--ink); background: var(--field); border: 1px solid #bdcdc2; border-radius: 5px; font-size: 15px; line-height: 1.9; }
+textarea::placeholder { opacity: 1; color: #52675f; }
+textarea:focus-visible { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px #dceae2; }
+.input-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.btn { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 19px; border: 1px solid transparent; padding: 8px 18px; font-size: 14px; font-weight: 600; border-radius: 5px; line-height: 1.5; cursor: pointer; transition: background .16s ease, border-color .16s ease; text-decoration: none; }
+.btn-primary { background: var(--pine); border-color: var(--pine); color: #f5f9f2; padding-inline: 21px; }
+.btn-primary:hover { background: var(--pine-hover); }
+.btn-primary span { font-size: 17px; font-weight: 400; line-height: 1; }
+.btn-secondary { color: var(--ink); background: #fffefa; border-color: #b5c7bb; padding-inline: 16px; }
+.btn-secondary:hover { border-color: var(--teal); background: #f0f5ed; }
+.btn-quiet { background: none; color: var(--muted); font-weight: 400; padding-inline: 11px; }
+.btn-quiet:hover { background: var(--light); color: var(--ink); }
+.counter { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.counter.over { color: var(--clay); font-weight: 600; }
+.input-foot { min-height: 35px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 8px; }
+.hint { margin: 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.hint:empty { display: none; }
+.hint.is-error { color: #8c371f; }
+.privacy { margin: 0 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 12px; color: var(--muted); }
+.privacy svg { width: 14px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+.result-area { margin-top: 22px; scroll-margin-top: 22px; }
+.result-area:empty { display: none; }
+.result-area:focus-visible { outline-offset: 3px; border-radius: var(--radius); }
+.res { --verdict: var(--pine); background: var(--white); border: 1px solid #b9c9c0; border-radius: var(--radius); overflow: hidden; }
+.res[data-v="B"] { --verdict: #7a591c; }
+.res[data-v="C"] { --verdict: var(--clay); }
+.res[data-v="D"] { --verdict: #514177; }
+.res[data-v="E"] { --verdict: #485a52; }
+.res-header { display: grid; grid-template-columns: 72px minmax(0,1fr) auto; align-items: center; gap: 22px; padding: 30px 32px 10px; }
+.verdict-mark { display: grid; place-items: center; width: 68px; height: 75px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--verdict) 42%, white); background: color-mix(in srgb, var(--verdict) 6%, white); color: var(--verdict); }
+.verdict-mark strong { font-size: 37px; font-weight: 600; line-height: 1; font-family: Georgia, "Times New Roman", serif; }
+.verdict-mark span { display: block; margin-top: 7px; font-size: 10px; letter-spacing: .12em; }
+.result-tag { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; letter-spacing: .11em; font-weight: 600; margin: 0 0 3px; }
+.result-tag i { display: inline-block; width: 5px; height: 5px; background: var(--verdict); border-radius: 50%; }
+.result-title { font: 600 30px/1.35 var(--serif); margin: 0; letter-spacing: .03em; color: var(--ink); }
+.result-title small { font: 500 16px/1.5 var(--sans); margin-left: 11px; color: var(--verdict); letter-spacing: 0; }
+.verdict-metrics { display: flex; align-items: center; gap: 24px; margin: 0; }
+.verdict-metrics div { display: grid; gap: 3px; padding-left: 22px; border-left: 1px solid var(--rule); }
+.verdict-metrics dt { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+.verdict-metrics dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.verdict-metrics small { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.basis { margin: 9px 32px 0; padding: 13px 0 12px 88px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--rule); line-height: 1.85; }
+.basis b { font-weight: 500; color: var(--ink); }
+.res-content { padding: 5px 32px 29px; }
+.res-content > :first-child { margin-top: 21px; }
+.lead { margin: 0; font-size: 18px; line-height: 1.85; color: var(--ink); letter-spacing: .005em; max-width: 57em; }
+.note { margin: 5px 0 0; font-size: 13px; line-height: 1.8; color: var(--muted); }
+.lead[data-empty] { max-width: 43em; font-size: 22px; font-weight: 500; line-height: 1.8; }
+.crit { display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 14px; margin: 22px 0 0; padding: 22px 24px 21px; border: 1px solid var(--warm-rule); border-radius: 5px; background: var(--warm); }
+.crit-sign { width: 26px; height: 26px; display: block; margin-top: 3px; fill: none; stroke: #97482b; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.crit h3 { margin: 0 0 5px; font-size: 18px; line-height: 1.65; font-weight: 600; color: #763c28; }
+.crit p { margin: 0; font-size: 14px; color: #4d423a; line-height: 1.9; max-width: 43em; }
+.warn { margin: 20px 0 0; padding: 13px 17px; font-size: 14px; border-left: 3px solid var(--verdict); background: color-mix(in srgb, var(--verdict) 5%, white); border-radius: 0 4px 4px 0; color: var(--fg); }
+.diffs { margin-top: 24px; }
+.diffs-title { display: flex; justify-content: space-between; align-items: center; margin: 0 0 7px; color: var(--muted); font-size: 11px; letter-spacing: .12em; font-weight: 600; }
+.diffs-title small { color: var(--muted); font-size: 11px; letter-spacing: .01em; font-weight: 400; }
+.diffs ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.diffs li { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 14px; color: var(--ink); }
+.diffs li::before { content: ""; width: 5px; height: 5px; flex: 0 0 5px; border: 1px solid var(--faint); border-radius: 50%; align-self: center; background: transparent; }
+.diffs li[data-k="missing"], .diffs li[data-k="threshold"], .diffs li[data-k="range"], .diffs li[data-k="option"] { color: color-mix(in srgb, var(--verdict) 70%, var(--ink)); }
+.diffs li[data-k="missing"]::before, .diffs li[data-k="threshold"]::before, .diffs li[data-k="range"]::before, .diffs li[data-k="option"]::before { background: var(--verdict); border-color: var(--verdict); }
+.diffs li[data-k="extra"], .diffs li[data-k="suspect"], .diffs li[data-k="paraphrase"], .diffs li[data-k="order"] { color: var(--muted); }
+.comps { display: grid; gap: 12px; margin-top: 22px; }
+.comp { padding: 16px 20px; border: 1px solid var(--rule); border-left: 3px solid var(--verdict); border-radius: 0 5px 5px 0; background: var(--field); }
+.comp-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.comp-title { font-size: 16px; font-weight: 600; }
+.comp-role { font-size: 11px; color: color-mix(in srgb, var(--verdict) 75%, var(--fg)); background: color-mix(in srgb, var(--verdict) 7%, white); padding: 3px 8px; border-radius: 4px; }
+.comp-detail { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.rule-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px 28px; padding: 18px 32px; background: #f0f4ed; border-top: 1px solid var(--rule); }
+.rule-bottom p { margin: 0; font-size: 13px; color: var(--fg); line-height: 1.85; }
+.rule-bottom .line-check { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--pine); white-space: nowrap; }
+.line-check svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linejoin: round; }
+
+/* Evidence and AI: tools beneath the verdict, never competing with it */
+.res-details { padding: 0 32px 25px; border-top: 1px solid var(--rule); }
+.res details { margin-top: 0; padding-top: 14px; }
+.res details > summary { list-style: none; display: flex; gap: 9px; align-items: center; width: 100%; cursor: pointer; padding: 3px 0; color: var(--fg); border-radius: 2px; font-size: 13px; font-weight: 500; line-height: 1.85; }
+.res summary::-webkit-details-marker { display: none; }
+.res summary::before { content: "+"; display: grid; place-items: center; flex: 0 0 18px; width: 18px; height: 18px; border: 1px solid #c3d1c5; border-radius: 4px; font: 400 17px/1 var(--sans); color: var(--teal); }
+.res details[open] > summary::before { content: "−"; }
+.res summary:hover { color: var(--pine); }
+.res summary small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+.detail-content { margin-top: 12px; }
+.detail-note { margin: 2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.85; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.7; }
+th { background: #eef3eb; font-weight: 500; color: var(--muted); text-align: left; padding: 9px 12px; white-space: nowrap; }
+td { border-top: 1px solid var(--rule); padding: 11px 12px; vertical-align: top; color: var(--fg); }
+th + th, td + td { border-left: 1px solid transparent; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.raw { min-width: 230px; font-size: 12px; word-break: break-word; }
+td input { accent-color: var(--teal); vertical-align: middle; margin: 0 5px 0 0; }
+.tag { display: inline-block; border-radius: 3px; background: #edf1eb; color: var(--fg); padding: 1px 6px; font-size: 11px; white-space: nowrap; }
+.tag.exact { background: #e8f1e7; color: #315843; }
+.tag.paraphrase { background: #f9f2dc; color: #765e26; }
+.tag.suspect { background: #fbede0; color: #845031; }
+.drop-groups { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.drop-groups li { padding: 11px 15px; background: var(--field); border: 1px solid var(--rule); border-radius: 5px; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; font-size: 12px; }
+.drop-groups small { color: var(--muted); font-size: 11px; }
+.drop-groups p { grid-column: 1 / -1; margin: 6px 0 0; overflow-wrap: anywhere; color: var(--muted); }
+details.ai { padding: 17px 19px; margin-top: 20px; border: 1px dashed #9cb5a5; border-radius: 5px; background: rgba(244, 247, 239, .68); }
+details.ai > summary { font-size: 13px; }
+.ai-state { font-size: 11px; color: var(--muted); border: 1px solid #c5d2c5; background: #f4f6ef; padding: 1px 8px; border-radius: 4px; font-weight: 400; margin-left: auto; }
+.ai-state { white-space: nowrap; }
+.ai-body { margin-top: 12px; color: var(--fg); font-size: 13px; line-height: 1.9; }
+.ai-body p { margin: 8px 0 0; }
+.ai-body p:first-child { margin-top: 0; }
+.ai-body h4 { margin: 15px 0 6px; font-size: 12px; font-weight: 600; color: var(--ink); }
+details.payload-disclosure { margin: 14px 0 0; padding-top: 11px; border-top: 1px dashed #c1d0c2; }
+details.payload-disclosure > summary { color: var(--muted); font-size: 12px; font-weight: 400; }
+pre.payload { margin: 9px 0 0; padding: 13px 15px; max-height: 230px; overflow: auto; background: #eef2e9; border-radius: 4px; font: 11px/1.8 Consolas, "Cascadia Mono", monospace; color: var(--fg); tab-size: 2; }
+
+/* AI 表单：只在用户点了「生成解读」之后才发请求 */
+.ai-form { margin-top: 15px; padding: 15px 16px; display: grid; gap: 12px; background: #f7faf3; border: 1px solid #d5e0d3; border-radius: 5px; }
+.ai-field { display: grid; gap: 5px; }
+.ai-field > label { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+.ai-field input[type="text"], .ai-field input[type="password"], .ai-field input[type="url"], .ai-field select {
+  width: 100%; padding: 9px 11px; font: 13px/1.5 var(--sans); color: var(--fg);
+  background: var(--white); border: 1px solid #cbd8c9; border-radius: 4px;
+}
+.ai-field input::placeholder { color: var(--faint); }
+.ai-field input:focus-visible, .ai-field select:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
+.ai-hint { margin: 0; font-size: 11px; line-height: 1.8; color: var(--muted); }
+.ai-field.ai-check { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
+.ai-field.ai-check > label { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg); cursor: pointer; }
+.ai-field.ai-check input[type="checkbox"] { margin: 0; accent-color: var(--pine); }
+.ai-field.ai-check .ai-hint { flex: 1 1 100%; }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 3px; }
+.ai-actions .btn { padding: 8px 16px; font-size: 13px; }
+.ai-actions .btn[disabled] { opacity: .55; cursor: progress; }
+.ai-status { min-height: 21px; font-size: 12px; line-height: 1.75; color: var(--muted); }
+.ai-status.is-warn { color: #8a5a2b; }
+.ai-status.is-ok { color: var(--pine); }
+.ai-out { margin-top: 14px; padding: 16px 18px; background: var(--white); border: 1px solid #d5e0d3; border-left: 2px solid var(--pine); border-radius: 4px; }
+.ai-answer { font-size: 14px; line-height: 1.95; color: var(--fg); }
+.ai-answer p { margin: 0 0 10px; }
+.ai-answer p:last-child { margin-bottom: 0; }
+.ai-credit { margin: 13px 0 0; padding-top: 10px; border-top: 1px dashed #d5e0d3; font-size: 11px; line-height: 1.8; color: var(--muted); }
+.ai-state.is-ok { color: var(--pine); border-color: #b9cdb8; background: #f1f6ec; }
+.ai-state.is-warn { color: #8a5a2b; border-color: #ddc8ac; background: #fbf6ec; }
+.ai-form [hidden], .ai-out[hidden], #ai-forget[hidden], #ai-cancel[hidden] { display: none; }
+.stats-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 16px 32px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 11px; line-height: 1.85; font-variant-numeric: tabular-nums; }
+.stats-bar b { margin-left: 5px; color: var(--fg); font-weight: 500; }
+
+/* Reference note */
+.guide { margin-top: 43px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 79px; padding-top: 34px; border-top: 1px solid var(--rule); scroll-margin-top: 20px; }
+.guide .eyebrow { color: var(--muted); font-size: 11px; }
+.guide h2 { margin: 12px 0 14px; font: 500 27px/1.48 var(--serif); letter-spacing: .025em; }
+.guide-intro > p:not(.eyebrow) { max-width: 32em; font-size: 13px; line-height: 1.95; color: var(--muted); margin: 0; }
+.guide-details { margin-top: 15px; }
+.guide-details summary { cursor: pointer; width: fit-content; padding: 3px 0; color: var(--teal); font-size: 13px; text-underline-offset: 5px; text-decoration: underline; text-decoration-color: #a2baaa; }
+.method { margin: 15px 0 12px; padding-left: 20px; font-size: 13px; line-height: 1.9; color: var(--fg); }
+.method li + li { margin-top: 5px; }
+.method b { font-weight: 600; }
+.guide-details p { margin: 0; max-width: 36em; font-size: 12px; line-height: 1.9; color: var(--muted); }
+.guide-boundary { padding-left: 28px; border-left: 1px solid #c6d2c7; }
+.boundary-label { color: var(--teal); font-size: 11px; font-weight: 600; letter-spacing: .12em; margin: 0 0 13px; }
+.boundary-statement { margin: 0; color: var(--ink); font: 500 24px/1.55 var(--serif); }
+.guide-boundary ul { list-style: none; padding: 0; margin: 18px 0 0; }
+.guide-boundary li { display: flex; align-items: baseline; gap: 10px; padding-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.85; }
+.guide-boundary li::before { content: "–"; color: #6a8d77; }
+
+.footer { background: #eaf0e7; border-top: 1px solid #d1dcd0; color: var(--fg); }
+.footer-inner { display: grid; grid-template-columns: auto 1fr; gap: 13px 35px; align-items: center; padding-block: 27px 24px; }
+.footer-brand { font-size: 21px; gap: 9px; color: var(--pine); }
+.footer-brand .brand-mark { height: 24px; width: 22px; }
+.footer-inner > div small { display: block; margin-top: 5px; font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+.footer-inner > p { margin: 0; align-self: end; font-size: 13px; }
+.footer-inner > p:not(.fine) { text-align: right; }
+.footer a:not(.brand) { color: var(--pine); font-weight: 600; text-underline-offset: 3px; }
+.footer .fine { grid-column: 1 / -1; font-size: 11px; color: var(--muted); border-top: 1px solid #cbdbcc; padding-top: 11px; margin-top: 4px; }
+
+@media (max-width: 960px) {
+  .opening-grid { gap: 38px; grid-template-columns: 1.25fr 1fr; }
+  .hero-notes { padding-left: 30px; }
+  .opening::before { right: 2vw; }
+  .verdict-metrics { gap: 15px; }
+  .verdict-metrics div { padding-left: 15px; }
+  .guide { gap: 36px; }
+}
+@media (max-width: 780px) {
+  .shell { width: min(1120px, calc(100% - 44px)); }
+  .masthead-inner { gap: 20px; height: 72px; }
+  .header-note { display: none; }
+  .quiet-link { gap: 13px; }
+  .opening-grid { grid-template-columns: 1fr; gap: 27px; padding-block: 37px 35px; }
+  .opening::before { right: 3vw; font-size: 228px; top: -41px; }
+  .opening::after { top: 54px; width: 172px; height: 172px; }
+  .hero-lede { font-size: 14px; }
+  .hero-notes { position: relative; padding-left: 20px; max-width: 430px; }
+  .hero-notes ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  .hero-notes li { display: block; padding: 0; border: 0; }
+  .hero-notes li > span { display: block; margin-bottom: 5px; line-height: 1.6; }
+  .hero-notes a { display: block; font-size: 14px; }
+  .hero-notes small { font-size: 11px; display: block; margin-top: 3px; }
+  .hero-promise { margin-top: 14px; }
+  .res-header { gap: 17px; grid-template-columns: 60px minmax(0,1fr); padding: 26px 23px 7px; }
+  .verdict-mark { width: 60px; height: 69px; }
+  .verdict-metrics { grid-column: 1 / -1; gap: 35px; padding-top: 13px; }
+  .verdict-metrics div { padding-left: 0; border: 0; }
+  .verdict-metrics div + div { border-left: 1px solid var(--rule); padding-left: 20px; }
+  .basis { margin: 9px 23px 0; padding-left: 0; }
+  .res-content { padding-inline: 23px; }
+  .res-details { padding-inline: 23px; }
+  .stats-bar { padding-inline: 23px; }
+  .rule-bottom { padding-inline: 23px; }
+  .guide { gap: 31px; padding-top: 27px; margin-top: 35px; }
+  .guide h2 { font-size: 25px; }
+  .guide-boundary { padding-left: 24px; }
+  .boundary-statement { font-size: 22px; }
+}
+@media (max-width: 560px) {
+  .shell { width: calc(100% - 38px); }
+  .masthead-inner { height: 66px; }
+  .brand { font-size: 23px; gap: 9px; }
+  .quiet-link { font-size: 12px; gap: 9px; }
+  .opening::before { font-size: 195px; right: -22px; top: -27px; }
+  .opening::after { top: 51px; right: 11px; width: 141px; height: 141px; }
+  .opening-grid { gap: 23px; padding-block: 30px 29px; }
+  h1 { font-size: 45px; margin-top: 12px; }
+  .hero-lede { margin-top: 14px; line-height: 1.8; }
+  .hero-notes { padding-left: 16px; }
+  .hero-notes ol { gap: 10px; }
+  .hero-notes a { font-size: 13px; }
+  .hero-notes small { font-size: 10px; }
+  .workspace { padding-block: 24px 36px; }
+  .input-panel { padding: 20px 20px 14px; }
+  .panel-head { gap: 12px; margin-bottom: 14px; }
+  h2 { font-size: 20px; }
+  .panel-head p { font-size: 12px; }
+  textarea { height: 220px; padding: 14px; font-size: 14px; }
+  .input-actions { gap: 8px; }
+  .btn { padding-inline: 15px; font-size: 13px; }
+  .btn-primary { gap: 12px; }
+  .counter { margin-left: 0; flex-basis: 100%; text-align: right; }
+  .input-foot { margin-top: 4px; padding-top: 8px; flex-wrap: wrap; gap: 7px 15px; min-height: 31px; }
+  .hint { flex: 1 1 100%; }
+  .privacy { margin-left: auto; }
+  .res-header { column-gap: 15px; padding: 23px 20px 8px; }
+  .result-title { font-size: 27px; }
+  .result-title small { display: block; margin-left: 0; margin-top: 2px; font-size: 14px; }
+  .verdict-mark { align-self: start; margin-top: 3px; width: 53px; height: 63px; }
+  .verdict-mark strong { font-size: 31px; }
+  .verdict-mark span { font-size: 9px; }
+  .verdict-metrics { gap: 24px; padding-top: 11px; }
+  .verdict-metrics div { font-size: 12px; }
+  .verdict-metrics dd { font-size: 13px; }
+  .basis, .res-content, .res-details, .stats-bar, .rule-bottom { padding-inline: 20px; }
+  .basis { margin-inline: 20px; }
+  .lead { font-size: 16px; }
+  .lead[data-empty] { font-size: 20px; }
+  .crit { padding: 17px 16px; gap: 9px; grid-template-columns: 24px minmax(0, 1fr); }
+  .crit-sign { width: 22px; height: 22px; font-size: 15px; margin-top: 3px; }
+  .crit h3 { font-size: 17px; }
+  .crit p { font-size: 13px; }
+  .diffs li { font-size: 13px; gap: 8px; }
+  .diffs-title { align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .rule-bottom { gap: 11px; }
+  .res details > summary { font-size: 12px; line-height: 1.7; }
+  .res summary small { margin-left: 0; display: block; }
+  details.ai > summary { align-items: flex-start; gap: 5px; }
+  details.ai .ai-state { margin-left: auto; flex: 0 0 auto; white-space: nowrap; }
+  details.ai { padding: 14px; }
+  .guide { display: block; margin-top: 29px; }
+  .guide-intro > p:not(.eyebrow) { font-size: 12px; }
+  .guide-critical { margin-top: 24px; }
+  .guide-boundary { margin-top: 24px; padding: 21px 0 0 16px; border-top: 1px solid var(--rule); }
+  .boundary-statement { font-size: 23px; }
+  .guide-boundary ul { margin-top: 14px; }
+  .footer-inner { gap: 12px 10px; padding-block: 22px; }
+  .footer-inner > p:not(.fine) { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none; animation: none; }
+}
+@media print {
+  .masthead-inner, .opening, .input-panel, .guide, .footer, .res-details, .rule-bottom { display: none; }
+  .shell { width: 100%; }
+  .workspace { padding: 0; }
+  body, .res { background: white; }
+  .result-area:empty { display: none; }
+  .res { border: 1px solid #666; }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到核验内容</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#main" aria-label="旁证，返回核对入口">
+        <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M5 3h17l6 6v24H5zM22 3v7h6M10 17h11M10 22h11M10 27h6"/></svg>
+        <span>旁证<small>TEXT CHECK</small></span>
+      </a>
+      <span class="header-note"><i></i>心理测评文字核对</span>
+      <a class="quiet-link" href="#about">怎么看结论 <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="opening" aria-labelledby="page-heading">
+      <div class="shell opening-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> 心理测评 · 公开版核对</p>
+          <h1 id="page-heading">先看题目，<br><em>再看分数。</em></h1>
+          <p class="hero-lede">把你在社交平台看到的心理测试贴进来。<br>逐题核对，哪些对得上，哪些没看见，讲清楚。</p>
+        </div>
+        <div class="hero-notes" aria-label="我们核对的内容">
+          <span class="notes-kicker">我们从文字里找</span>
+          <ol>
+            <li><span>01</span><a href="#main">题目措辞</a><small>与对应版本逐题对照</small></li>
+            <li><span>02</span><a href="#main">条目与结构</a><small>看看有没有缺项与说明差异</small></li>
+            <li><span>03</span><a href="#main">差异证据</a><small>每一处结论都能回看原文</small></li>
+          </ol>
+          <p class="hero-promise">只核对文本，不评价你。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell workspace">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <div class="section-index" aria-hidden="true">01</div>
+          <div>
+            <h2 id="input-title">粘贴测试原文</h2>
+            <p id="input-note">题干、选项、评分说明都可以贴。一次只看一份测试文字。</p>
+          </div>
+        </div>
+        <label class="sr-only" for="src">要核对的测试题目</label>
+        <textarea id="src" rows="9" spellcheck="false" aria-describedby="input-note privacy-note counter" placeholder="在这里粘贴题目……&#10;&#10;从「1. 做事时提不起劲……」这样的第一题开始。"></textarea>
+        <div class="input-actions">
+          <button id="run" class="btn btn-primary" type="button">开始核验 <span aria-hidden="true">↗</span></button>
+          <button id="sample" class="btn btn-secondary" type="button">填入示例</button>
+          <button id="clear" class="btn btn-quiet" type="button">清空</button>
+          <span id="counter" class="counter" aria-live="polite">0 / 8000</span>
+        </div>
+        <div class="input-foot">
+          <p id="hint" class="hint" role="status"></p>
+          <p id="privacy-note" class="privacy">当前页面内存中核对，不保存原文<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M7 9V6a3 3 0 016 0v3M10 12v3"/></svg></p>
+        </div>
+      </section>
+
+      <section id="result" class="result-area" aria-label="核验结果" aria-live="polite" tabindex="-1"></section>
+
+      <aside id="about" class="guide" aria-labelledby="about-title">
+        <div class="guide-intro">
+          <p class="eyebrow"><span aria-hidden="true"></span> 读懂这份结果</p>
+          <h2 id="about-title">文字里看得到的，<br>和它不能说明的。</h2>
+          <p>核对以已出版的量表版本为基准。同一份测试的不同译本、不同修订版，题目和分界说明也可能不同。</p>
+          <details class="guide-details">
+            <summary>查看核对流程与版本</summary>
+            <ol class="method">
+              <li><b>锁定版本。</b>只对公开中文版负责。结果上会标明量表、版本和来源。</li>
+              <li><b>逐题比对。</b>比较文字接近程度，不用模型代判。改动太大就不计入命中。</li>
+              <li><b>检查结构。</b>对能识别的项目核对条目、选项、总分说明和量表混合。</li>
+              <li><b>保留证据。</b>本页列出行号与对应题号，方便回到原文核对。</li>
+            </ol>
+            <p>当前底本：PHQ-9 / GAD-7 / WHO-5 / K10 中文版 v1.0。字符相似度不等同于题目意思相同；判定只由规则给出，AI 解读可选，需自填密钥且点了才发。</p>
+          </details>
+        </div>
+        <div class="guide-boundary">
+          <p class="boundary-label">核对边界</p>
+          <p class="boundary-statement">这段测验的文字<br>不是你本人的诊断。</p>
+          <ul><li>不判断你是否有心理问题</li><li>不判断机构是否可信</li><li>不提供药物、疗程或治疗建议</li></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div><a class="brand footer-brand" href="#main"><svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M5 3h17l6 6v24H5zM22 3v7h6M10 17h11M10 22h11M10 27h6"/></svg><span>旁证</span></a><small>把文字说清楚。</small></div>
+      <p>如果最近不太好，可拨打 <a href="tel:12356">12356</a>（全国心理援助热线）</p>
+      <p class="fine">不构成诊断 · 不替代专业评估 · 不提供持续情感互动</p>
+    </div>
+  </footer>
+  <script>
+(function(){
+'use strict';
+const coreAPI = {};
+const ns = coreAPI;
+// 量表库：一期只锁定两个公有领域版本。
+// 任何字段变动（条目文字、选项、阈值）必须升 version，旧版本不得原地修改。
+
+const OPTIONS_4 = [
+  { label: '完全不会', score: 0 },
+  { label: '好几天', score: 1 },
+  { label: '一半以上的天数', score: 2 },
+  { label: '几乎每天', score: 3 }
+];
+
+// 用于剥离行内选项的标签词表。长标签优先匹配。
+// 含单字「是 / 否」是为了识别三级选项版本（T10）；剥离时有前缀长度与前缀结尾的双重护栏。
+// 这里是「所有已知量表选项标签」的并集：剥离发生在还不知道是哪份量表的时候。
+const OPTION_LABELS = [
+  '超过一半以上时间', '少于一半以上时间', '一半以上的天数', '一半以上的时间', '大部分时间', '小部分时间',
+  '一半以上',
+  '完全不会', '完全没有', '好几天', '几乎每天',
+  '所有时间', '有些时候', '几乎没有', '全部时间', '一部分时间',
+  '不清楚', '总是', '从不', '偶尔', '经常', '有时', '很少',
+  '一直', '没有', '无',
+  '是', '否'
+];
+
+// WHO-5 的六档选项，分值 5→0。
+const OPTIONS_WHO5 = [
+  { label: '一直', score: 5 },
+  { label: '大部分时间', score: 4 },
+  { label: '超过一半以上时间', score: 3 },
+  { label: '少于一半以上时间', score: 2 },
+  { label: '小部分时间', score: 1 },
+  { label: '没有', score: 0 }
+];
+
+// K10 的五档选项，分值 5→1。顺序按「所有时间」在前，
+// 与《中国公共卫生》等中文文献的赋值说明一致；界面上是否逆序展示由用户文本决定。
+const OPTIONS_K10 = [
+  { label: '所有时间', score: 5 },
+  { label: '大部分时间', score: 4 },
+  { label: '有些时候', score: 3 },
+  { label: '偶尔', score: 2 },
+  { label: '几乎没有', score: 1 }
+];
+
+// K10 还有一种常见的转载排法：把「所有时间 / 有些时候 / 几乎没有」写成
+// 「全部时间 / 一部分时间 / 无」。等级数一样，只是措辞不同。
+// 单独登记成一套，用于剥选项和「选项中「措辞被改」的提示，不另立一份量表。
+const OPTIONS_K10_ALT = [
+  { label: '全部时间', score: 5 },
+  { label: '大部分时间', score: 4 },
+  { label: '一部分时间', score: 3 },
+  { label: '偶尔', score: 2 },
+  { label: '无', score: 1 }
+];
+
+const OPTION_SETS_3 = [
+  ['是', '否', '不清楚'],
+  ['没有', '有时', '经常']
+];
+
+const SCALES = [
+  {
+    scale_id: 'phq9',
+    version: '1.0',
+    name_cn: '患者健康问卷抑郁量表',
+    name_en: 'PHQ-9',
+    display: 'PHQ-9 中文版 v1.0',
+    item_count: 9,
+    license: 'public_domain',
+    citation: 'Kroenke et al., 2001',
+    cn_source: '公开发表中文版，录入 2026-12-20，复核 2026-12-21',
+    scoring: { type: 'sum', min: 0, max: 27 },
+    options: OPTIONS_4,
+    option_levels: 4,
+    // 标准分级区间。阈值比对按「同一分级标签的起点」逐一对照，
+    // 比单纯比数字集合稳：正规的 0-4 / 5-9 / 10-14 写法不会被误判为改动。
+    bands: [
+      { label: '无', min: 0, max: 4 },
+      { label: '轻度', min: 5, max: 9 },
+      { label: '中度', min: 10, max: 14 },
+      { label: '中重度', min: 15, max: 19 },
+      { label: '重度', min: 20, max: 27 }
+    ],
+    critical_items: [9],
+    items: [
+      { no: 1, text: '做事时提不起劲或没有兴趣', note: '做事没兴趣、提不起劲' },
+      { no: 2, text: '感到心情低落、沮丧或绝望', note: '心情低落、沮丧或绝望' },
+      { no: 3, text: '入睡困难、睡不安稳或睡眠过多', note: '入睡难、睡不安稳或睡太多' },
+      { no: 4, text: '感觉疲倦或没有活力', note: '疲倦、没有活力' },
+      { no: 5, text: '食欲不振或吃太多', note: '不想吃或吃太多' },
+      { no: 6, text: '觉得自己很糟，或觉得自己很失败，或让自己或家人失望', note: '觉得自己很糟或很失败' },
+      { no: 7, text: '对事物专注有困难，例如阅读报纸或看电视时', note: '注意力难以集中' },
+      { no: 8, text: '动作或说话速度缓慢到别人已经察觉，或正好相反——烦躁或坐立不安、动来动去的情况比平时更多', note: '动作变慢或烦躁坐不住' },
+      { no: 9, text: '有不如死掉或用某种方式伤害自己的念头', note: '有没有不如死掉、或伤害自己的念头' }
+    ]
+  },
+  {
+    scale_id: 'gad7',
+    version: '1.0',
+    name_cn: '广泛性焦虑量表',
+    name_en: 'GAD-7',
+    display: 'GAD-7 中文版 v1.0',
+    item_count: 7,
+    license: 'public_domain',
+    citation: 'Spitzer et al., 2006',
+    cn_source: '公开发表中文版，录入 2026-12-20，复核 2026-12-21',
+    scoring: { type: 'sum', min: 0, max: 21 },
+    options: OPTIONS_4,
+    option_levels: 4,
+    bands: [
+      { label: '无', min: 0, max: 4 },
+      { label: '轻度', min: 5, max: 9 },
+      { label: '中度', min: 10, max: 14 },
+      { label: '重度', min: 15, max: 21 }
+    ],
+    critical_items: [],
+    items: [
+      { no: 1, text: '感到紧张、焦虑或急切', note: '紧张、焦虑、心里急' },
+      { no: 2, text: '不能够停止或控制担忧', note: '担心停不下来' },
+      { no: 3, text: '对各种各样的事情担忧过多', note: '什么都担心' },
+      { no: 4, text: '很难放松下来', note: '放松不下来' },
+      { no: 5, text: '由于不安而无法静坐', note: '坐不住' },
+      { no: 6, text: '变得容易烦恼或急躁', note: '容易烦躁' },
+      { no: 7, text: '感到似乎将有可怕的事情发生而害怕', note: '预感有可怕的事' }
+    ]
+  },
+  {
+    scale_id: 'who5',
+    version: '1.0',
+    name_cn: '世界卫生组织五项幸福感指数',
+    name_en: 'WHO-5',
+    display: 'WHO-5 中文版 v1.0',
+    item_count: 5,
+    license: 'free_noncommercial',
+    citation: 'WHO Regional Office for Europe, 1998',
+    cn_source: '公开发表中文版，条目与选项按北京市卫生健康委员会公开表格录入（2026-12-22）',
+    scoring: { type: 'sum', min: 0, max: 25 },
+    options: OPTIONS_WHO5,
+    option_levels: 6,
+    // 标准版本不按分级标签给区间（只有总分 13 与单项 0/1 的提示），
+    // 因此 bands 留空：阈值比对会自然跳过，不会凭空造出分界。
+    bands: [],
+    critical_items: [],
+    items: [
+      { no: 1, text: '我感到快乐，心情舒畅', note: '快乐、心情舒畅' },
+      { no: 2, text: '我感觉宁静和放松', note: '宁静、放松' },
+      { no: 3, text: '我感觉充满活力，精力充沛', note: '有活力、精力充沛' },
+      { no: 4, text: '我睡醒时感到清新，得到充足休息', note: '睡醒后清新、休息充分' },
+      { no: 5, text: '我每天的生活充满了有趣的事情', note: '日常生活里有趣的事' }
+    ]
+  },
+  {
+    // 中文版有多个译文在流通（有的写「觉得疲倦」、有的写「感到劳累」，
+    // 选项也有「全部时间 / 一部分时间 / 无」的另一种排法）。
+    // 这里只锁定一份：以《中国公共卫生》2008 年威海市调查所用版本为准，逐字录入。
+    scale_id: 'k10',
+    version: '1.0',
+    name_cn: '凯斯勒心理困扰量表',
+    name_en: 'K10',
+    display: 'K10 中文版 v1.0',
+    item_count: 10,
+    license: 'free_noncommercial',
+    citation: 'Kessler et al., 2002；中文版见《中国公共卫生》2008 年第 24 卷第 8 期',
+    cn_source: '公开发表中文版，条目与选项按威海市调查所用版本录入（2026-12-22）',
+    scoring: { type: 'sum', min: 10, max: 50 },
+    options: OPTIONS_K10,
+    option_levels: 5,
+    // K10 的条目都写成「您是否经常……」，组内不同条目之间相似度就有 0.667
+    // （tools/probe-similarity.mjs 实测，phq 0.156 / gad 0.116 / who 0.172）。
+    // 全局 0.45 的改写门槛低于这个误配上限，会把第 2 题配到第 4 题上，
+    // 进而把「删了一题」掩盖成「改写」。这里按实测把门槛抬到误配上限之上：
+    // 0.72 ≈ 1.08 × 0.667，仍能接住「改一两个字」的轻度改写。
+    thresholds: { exact: 0.9, paraphrase: 0.78, suspect: 0.72 },
+    // K10 的标准指导语是「过去 4 周内」，多数转载会把这句话直接写进每一行。
+    // 它不属于任何一道题的内容，留着会让每行整体多出 5–6 个字，
+    // 把「照抄原文」压成 0.61 而判成不匹配。比对前两侧一起去掉。
+    ignore_phrases: ['过去4周内', '过去四周内', '过去4个星期内', '过去1个月内', '过去一个月内', '过去4周', '过去四周'],
+    bands: [
+      { label: '良好', min: 10, max: 15 },
+      { label: '一般', min: 16, max: 21 },
+      { label: '较差', min: 22, max: 29 },
+      { label: '差', min: 30, max: 50 }
+    ],
+    critical_items: [],
+    items: [
+      { no: 1, text: '您是否经常无缘无故的感到劳累', note: '无缘无故感到累' },
+      { no: 2, text: '您是否经常感到紧张', note: '经常紧张' },
+      { no: 3, text: '您是否经常紧张的没有什么事情可以使您平静下来', note: '紧张到平静不下来' },
+      { no: 4, text: '您是否经常感到无助', note: '经常感到无助' },
+      { no: 5, text: '您是否经常感到休息不好且不安', note: '休息不好、心里不安' },
+      { no: 6, text: '您是否经常感到坐立不安', note: '坐立不安' },
+      { no: 7, text: '您是否经常感到沮丧', note: '经常沮丧' },
+      { no: 8, text: '您是否经常感到任何事情都很困难', note: '觉得什么都难' },
+      { no: 9, text: '您是否经常感到任何事情都不能激起您的兴趣', note: '什么都提不起兴趣' },
+      { no: 10, text: '您是否经常感到没有什么价值', note: '觉得自己没价值' }
+    ]
+  }
+];
+
+// 选项集候选：每份量表自己的选项 + 历史三级套件。
+// 预处理在还不知道是哪份量表的时候，就要判断「这一行写了几级选项」。
+const OPTION_SETS = [
+  ...SCALES.map(s => (s.options || []).map(o => o.label)).filter(a => a.length),
+  // 同等级数的另一种措辞（K10 的「全部时间 / 一部分时间 / 无」）也登记进来：
+  // 不登记就会被当成「认不出」，整份 K10 反而判 E。
+  OPTIONS_K10_ALT.map(o => o.label),
+  ...OPTION_SETS_3
+];
+
+// 相似度阈值：由实测校准，不是拍脑袋。
+// 实测（tools/matrix.mjs）：标准条目互相之间最大相似度 0.156（phq1 vs phq4），跨量表最大 0.136。
+// 实测（tools/separable.mjs）：真实口语改写的自身相似度 0.10–0.51。
+// 结论：0.75 的 paraphrase 门槛下，16 条真改写无一命中，B 档等于不存在。
+// 现取 exact 0.90 / paraphrase 0.45 / suspect 0.28：
+//   · 0.28 相对误配上限 0.156 有 1.8 倍余量，不会把两道不同的题配成一对；
+//   · 0.45 有 2.9 倍余量，但只认「中轻度改写」，大幅口语化仍会判「认不出」——这是刻意的保守。
+const THRESHOLDS = { exact: 0.9, paraphrase: 0.45, suspect: 0.28 };
+
+function getScale(scaleId, version) {
+  return SCALES.find(s => s.scale_id === scaleId && (!version || s.version === version)) || null;
+}
+
+
+// 文本层基础工具：全半角、繁简、归一化、选项剥离。
+// 这里的函数只做「字符处理」，不做任何判定，方便单独测试。
+
+const TRAD_SIMP_PAIRS = [
+  ['時', '时'], ['沒', '没'], ['興', '兴'], ['覺', '觉'], ['喪', '丧'], ['絕', '绝'],
+  ['難', '难'], ['穩', '稳'], ['過', '过'], ['慾', '欲'], ['敗', '败'], ['讓', '让'],
+  ['對', '对'], ['專', '专'], ['閱', '阅'], ['讀', '读'], ['報', '报'], ['紙', '纸'],
+  ['電', '电'], ['視', '视'], ['動', '动'], ['說', '说'], ['話', '话'], ['緩', '缓'],
+  ['別', '别'], ['煩', '烦'], ['況', '况'], ['種', '种'], ['傷', '伤'], ['頭', '头'],
+  ['會', '会'], ['幾', '几'], ['數', '数'], ['來', '来'], ['於', '于'], ['無', '无'],
+  ['鬆', '松'], ['靜', '静'], ['變', '变'], ['惱', '恼'], ['將', '将'], ['發', '发'],
+  ['評', '评'], ['輕', '轻'], ['總', '总'], ['與', '与'], ['個', '个'], ['這', '这'],
+  ['經', '经'], ['歷', '历'], ['開', '开'], ['關', '关'], ['們', '们'], ['為', '为'],
+  ['麼', '么'], ['計', '计'], ['題', '题'], ['選', '选'], ['項', '项'], ['滿', '满'],
+  ['範', '范'], ['圍', '围'], ['確', '确'], ['診', '诊'], ['斷', '断'], ['醫', '医'],
+  ['藥', '药'], ['療', '疗'], ['測', '测'], ['試', '试'], ['標', '标'], ['準', '准'],
+  ['勁', '劲'], ['恆', '恒'], ['緣', '缘'], ['卻', '却'], ['壓', '压'], ['競', '竞'],
+  ['緒', '绪'], ['慮', '虑'], ['鬱', '郁'], ['煩', '烦'], ['擾', '扰']
+];
+
+const TRAD_MAP = new Map(TRAD_SIMP_PAIRS);
+
+function toHalfWidth(s) {
+  return String(s)
+    .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/\u3000/g, ' ');
+}
+
+function tradToSimp(s) {
+  let out = '';
+  for (const ch of String(s)) out += TRAD_MAP.get(ch) || ch;
+  return out;
+}
+
+// 比对用的定稿归一化：只保留中日韩汉字、字母、数字。
+// 标点、空格、装饰符号一律去掉，两侧（用户行 / 标准条目）使用同一个函数。
+function textNorm(s) {
+  return tradToSimp(toHalfWidth(s))
+    .toLowerCase()
+    .replace(/[^\p{Script=Han}\p{L}\p{N}]/gu, '');
+}
+
+// 只做「能看懂」级别的清洗，用于保留 raw 之外的可读版本
+function softClean(s) {
+  return tradToSimp(toHalfWidth(s))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const SEPARATOR_RE = /^[\s/|·、，,;；:：]*$/;
+const DANGLING_END_RE = /[或和与及、，,—\-–~\/]$/;
+
+/**
+ * 剥离行尾的选项块。
+ * 从行尾向前吃选项标签，只吃「剩余全是分隔符」的那些，再挑最早但前缀合法的那一刀。
+ * 单靠 indexOf 会在「感觉疲倦或没有活力」的「没有」处误切，所以必须反向走 + 双重护栏。
+ */
+function stripOptions(text, labels) {
+  const sorted = [...labels].sort((a, b) => b.length - a.length);
+  const occ = [];
+  for (const lb of sorted) {
+    let from = 0;
+    let idx;
+    while ((idx = text.indexOf(lb, from)) !== -1) {
+      occ.push({ lb, start: idx, end: idx + lb.length });
+      from = idx + 1;
+    }
+  }
+  if (!occ.length) return text;
+
+  occ.sort((a, b) => a.start - b.start || b.end - a.end);
+  const chosen = [];
+  let last = -1;
+  for (const o of occ) {
+    if (o.start >= last) { chosen.push(o); last = o.end; }
+  }
+
+  const states = [];
+  let cut = text.length;
+  let consumed = 0;
+  let maxLen = 0;
+  for (let i = chosen.length - 1; i >= 0; i--) {
+    const o = chosen[i];
+    if (o.start === 0) break;
+    if (!SEPARATOR_RE.test(text.slice(o.end, cut))) break;
+    cut = o.start;
+    consumed += 1;
+    maxLen = Math.max(maxLen, o.lb.length);
+    states.push({ cut, consumed, maxLen });
+  }
+  if (!states.length) return text;
+
+  for (let i = states.length - 1; i >= 0; i--) {
+    const st = states[i];
+    const enough = st.consumed >= 3 || (st.consumed >= 2 && st.maxLen >= 3);
+    if (!enough) continue;
+    const prefix = text.slice(0, st.cut).trim();
+    if (prefix.length < 6) continue;
+    if (DANGLING_END_RE.test(prefix)) continue;
+    return prefix;
+  }
+  return text;
+}
+
+// 行首题号提取：返回 { no, rest }
+function splitLeadingNumber(line) {
+  const patterns = [
+    /^\s*第\s*(\d{1,2})\s*[题、.．:：)）]?\s*/,
+    /^\s*[（(]\s*(\d{1,2})\s*[）)]\s*/,
+    /^\s*(\d{1,2})\s*[.．、:：)）]\s*/,
+    /^\s*([一二三四五六七八九十]{1,3})\s*[、.．]\s*/
+  ];
+  for (const re of patterns) {
+    const m = line.match(re);
+    if (m) {
+      const raw = m[1];
+      const no = /^\d+$/.test(raw)
+        ? Number(raw)
+        : '一二三四五六七八九十'.indexOf(raw) + 1 || null;
+      return { no: no || null, rest: line.slice(m[0].length) };
+    }
+  }
+  return { no: null, rest: line };
+}
+
+
+// 相似度与配对：纯函数，不依赖 DOM，可单独测试。
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  const la = a.length;
+  const lb = b.length;
+  if (!la) return lb;
+  if (!lb) return la;
+  let prev = new Array(lb + 1);
+  let curr = new Array(lb + 1);
+  for (let j = 0; j <= lb; j++) prev[j] = j;
+  for (let i = 1; i <= la; i++) {
+    curr[0] = i;
+    const ca = a.charCodeAt(i - 1);
+    for (let j = 1; j <= lb; j++) {
+      const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+      const del = prev[j] + 1;
+      const ins = curr[j - 1] + 1;
+      const sub = prev[j - 1] + cost;
+      curr[j] = del < ins ? (del < sub ? del : sub) : (ins < sub ? ins : sub);
+    }
+    const tmp = prev; prev = curr; curr = tmp;
+  }
+  return prev[lb];
+}
+
+function trigrams(s) {
+  if (s.length <= 3) return new Set([s]);
+  const set = new Set();
+  for (let i = 0; i + 3 <= s.length; i++) set.add(s.slice(i, i + 3));
+  return set;
+}
+
+function gramSim(a, b) {
+  const ga = trigrams(a);
+  const gb = trigrams(b);
+  let inter = 0;
+  for (const g of ga) if (gb.has(g)) inter += 1;
+  const union = ga.size + gb.size - inter;
+  return union ? inter / union : 0;
+}
+
+function sim(a, b) {
+  if (!a || !b) return 0;
+  const lenRatio = Math.min(a.length, b.length) / Math.max(a.length, b.length);
+  if (lenRatio < 0.6) return 0; // 预筛：长度差太大直接判不匹配
+  const sc = 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+  const sg = gramSim(a, b);
+  return Number((0.5 * sc + 0.5 * sg).toFixed(4));
+}
+
+function levelOf(value, th = THRESHOLDS) {
+  if (value >= th.exact) return 'exact';
+  if (value >= th.paraphrase) return 'paraphrase';
+  if (value >= th.suspect) return 'suspect';
+  return 'none';
+}
+
+/**
+ * 一对一指纹比对。
+ * kept: [{ line, raw, norm, no }]
+ * scale: 量表对象（items[].text 为标准条目）
+ *
+ * 阈值可按量表覆盖：K10 的条目共用「您是否经常」这个长前缀，
+ * 组内不同条目之间相似度就有 0.667（tools/probe-similarity.mjs 实测），
+ * 用全局 0.45 会把 A 题配到 B 题上。量表自带 thresholds 时以它为准。
+ */
+function matchItems(kept, scale) {
+  const th = scale.thresholds || THRESHOLDS;
+  // 指导语一类的整行公共前缀，只在这一份量表的比对里去掉，不污染全局归一化。
+  const ig = scale.ignore_phrases || [];
+  const trim = s => (ig.length ? ig.reduce((acc, p) => acc.split(p).join(''), s) : s);
+  const std = scale.items.map(it => ({
+    no: it.no,
+    note: it.note || '',
+    norm: null // 由调用方提供已归一化文本，避免重复依赖
+  }));
+
+  // 允许外部注入归一化结果（engine 会传入预编译的 scale.normItems）
+  if (scale.normItems) {
+    for (let i = 0; i < std.length; i++) std[i].norm = trim(scale.normItems[i]);
+  }
+
+  const pairs = [];
+  for (const line of kept) {
+    const ln = trim(line.norm);
+    for (const item of std) {
+      if (!item.norm) continue;
+      const value = sim(ln, item.norm);
+      if (value >= th.suspect) {
+        pairs.push({ line: line.line, raw: line.raw, item: item.no, note: item.note, sim: value, level: levelOf(value, th) });
+      }
+    }
+  }
+
+  // 贪心：按相似度降序，行与条目各自只锁一次
+  pairs.sort((a, b) => b.sim - a.sim);
+  const usedLine = new Set();
+  const usedItem = new Set();
+  const exact = [];
+  const paraphrase = [];
+  const suspect = [];
+
+  for (const p of pairs) {
+    if (usedLine.has(p.line) || usedItem.has(p.item)) continue;
+    if (p.level === 'exact' || p.level === 'paraphrase') {
+      usedLine.add(p.line);
+      usedItem.add(p.item);
+      (p.level === 'exact' ? exact : paraphrase).push(p);
+    }
+  }
+  // 可疑配对：行与条目都不占用正式名额，只记录「最可能对应哪一题」
+  const bestSuspectByLine = new Map();
+  for (const p of pairs) {
+    if (p.level !== 'suspect') continue;
+    const prev = bestSuspectByLine.get(p.line);
+    if (!prev || p.sim > prev.sim) bestSuspectByLine.set(p.line, p);
+  }
+  for (const p of bestSuspectByLine.values()) suspect.push(p);
+  suspect.sort((a, b) => b.sim - a.sim);
+
+  const C = exact.length + paraphrase.length;
+  const cov = scale.item_count ? C / scale.item_count : 0;
+  const rr = C ? paraphrase.length / C : 0;
+  const avg = C ? Number(((exact.reduce((s, p) => s + p.sim, 0) + paraphrase.reduce((s, p) => s + p.sim, 0)) / C).toFixed(3)) : 0;
+  const matchedNos = new Set([...exact, ...paraphrase].map(p => p.item));
+  const missing = scale.items.map(i => i.no).filter(no => !matchedNos.has(no));
+  const extraLines = kept.filter(l => !usedLine.has(l.line) && !bestSuspectByLine.has(l.line));
+
+  return {
+    scale_id: scale.scale_id,
+    version: scale.version,
+    exact,
+    paraphrase,
+    suspect,
+    C,
+    M: exact.length,
+    P: paraphrase.length,
+    cov: Number(cov.toFixed(3)),
+    rr: Number(rr.toFixed(3)),
+    avg,
+    missing,
+    extra: extraLines.length,
+    extraLines,
+    matched: [...exact, ...paraphrase].sort((a, b) => a.line - b.line)
+  };
+}
+
+
+// 输入预处理：切行 → 去噪声 → 提题号 → 剥选项 → 归一化。
+// 关键约束：raw 原文全程保留在内存里（用于证据定位），但不进入任何网络请求。
+
+const MAX_CHARS = 8000;
+
+const NOISE = [
+  { code: 'ad', re: /关注|私信|扫码|二维码|加微信|领取|点击|转发|收藏|公众号|完整版报告|更多测试/ },
+  { code: 'scoring', re: /总分|计分|评分|分界|属于.{0,8}(抑郁|焦虑)|轻度|中度|重度|中重度/ },
+  { code: 'disclaimer', re: /仅供|不构成|不能替代|参考线|参考文献|免责|非诊断/ },
+  { code: 'instruction', re: /请.{0,8}(根据|回想|回忆)|过去(两周|两个星期|2周)|最近(两周|两个星期)/ }
+];
+
+const REASON_TEXT = {
+  ad: '广告或引流',
+  scoring: '评分说明',
+  disclaimer: '免责或引用说明',
+  instruction: '答题指导语',
+  short: '内容过短'
+};
+
+// 返回命中的那一套选项标签（不是级数）：级数用来比对结构，
+// 标签本身用来判断「等级数相同但措辞被换掉了」。
+function detectOptionSet(simp) {
+  let best = null;
+  for (const set of OPTION_SETS) {
+    const need = set.length >= 4 ? 3 : 2;
+    const hit = set.filter(lb => simp.includes(lb)).length;
+    if (hit >= need && (!best || set.length > best.length)) best = set;
+  }
+  return best;
+}
+
+function preprocess(text) {
+  const source = String(text || '');
+  const limited = source.slice(0, MAX_CHARS);
+  const rawLines = limited.split(/\r?\n/).map((raw, i) => ({ line: i + 1, raw }));
+
+  const lines_kept = [];
+  const dropped = [];
+  const numberedLines = [];
+  const levelVotes = new Map();
+  const setByLevel = new Map();
+
+  for (const { line, raw } of rawLines) {
+    if (!raw.trim()) continue;
+    const simp = softClean(raw);
+
+    const set = detectOptionSet(simp);
+    if (set) {
+      levelVotes.set(set.length, (levelVotes.get(set.length) || 0) + 1);
+      if (!setByLevel.has(set.length)) setByLevel.set(set.length, set);
+    }
+
+    const noise = NOISE.find(n => n.re.test(simp));
+    if (noise) {
+      dropped.push({ line, raw, reason: noise.code });
+      continue;
+    }
+
+    const { no, rest } = splitLeadingNumber(simp);
+    if (no) numberedLines.push({ line, no });
+
+    const body = stripOptions(rest, OPTION_LABELS);
+    const norm = textNorm(body);
+    if (norm.length < 6) {
+      dropped.push({ line, raw, reason: 'short' });
+      continue;
+    }
+    lines_kept.push({ line, raw, simp, no, norm });
+  }
+
+  // 同一份文本里偶尔会有个别行写法不同，取票数最高的等级；平票时取级数高的那个。
+  const option_levels = levelVotes.size
+    ? [...levelVotes.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0]
+    : null;
+  // 给题号补上「这一行有没有实质内容」：同样是编号 9，
+  // 「9. （略）」和「9. 有不想活的念头」在归责上是两回事。
+  const keptLineSet = new Set(lines_kept.map(l => l.line));
+  for (const n of numberedLines) n.hasContent = keptLineSet.has(n.line);
+
+  return {
+    raw_len: source.length,
+    truncated: source.length > MAX_CHARS,
+    lines_kept,
+    dropped,
+    numberedLines,
+    option_levels,
+    option_set: option_levels === null ? null : (setByLevel.get(option_levels) || null),
+    rawLines: rawLines.filter(l => l.raw.trim())
+  };
+}
+
+
+// 规则层：结构校验 → 归责 → 档位 → 措辞。
+// 全流程确定性，不含随机、不含模型调用。档位唯一，措辞由置信度决定但不改档位。
+
+const VERDICT_TEXT = { A: '一致', B: '改写', C: '删改', D: '拼接', E: '无法识别' };
+
+// 分界写法在真实文本里隔得很松：「10~15分：良好」「10~15分（心理状况良好）」「16~21分为一般」。
+// 因此允许区间与标签之间夹少量非数字字符；但「无」「差」这类单字标签必须加护栏，
+// 否则「5-9分无法集中」「10-15分钟差不多」会被读成分界线。
+const BAND_LABELS = '(中重度|中度|轻度|重度|较差|良好|较好|一般|正常|没有|无(?![法论疑数限需人比])|差(?![不多异别]))';
+const BAND_RE = new RegExp(`(\\d{1,2})\\s*[-–~至到]\\s*(\\d{1,2})\\s*分?\\s*[^\\d\\n]{0,8}?${BAND_LABELS}`, 'g');
+const CITATION_RE = /文献|原文|参考线|参考文献|作者|et\s*al|19\d{2}|20\d{2}/i;
+const RANGE_RE = /总分\s*[：:]?\s*(\d{1,2})\s*[-–~至到]\s*(\d{1,2})/;
+// 一行里常同时有引用、分界和总分说明。按小句切开，引用只跳过它自己那一句，
+// 不能因为同一行出现过「参考文献」就把用户真实写下的分界整行丢掉。
+const CLAUSE_SPLIT = /[；;，,。、|｜]+/;
+
+/**
+ * 阈值与计分区间扫描。
+ * 必须扫「丢弃前」的原始行：评分说明本身是要被丢出指纹比对的，
+ * 但它恰恰是阈值证据所在，丢完再扫就永远扫不到。
+ *
+ * 两份说明并存时（先正确、后改动，或反过来），全部收集后按出现顺序取第一处不符，
+ * 并给出 conflicts 计数；不能用一个变量反复覆盖，否则后出现的正确值会把改动抹掉。
+ */
+function scanScoring(rawLines, scale) {
+  const bands = [];
+  const ranges = [];
+
+  for (const { line, raw } of rawLines) {
+    if (!/\d/.test(raw)) continue;
+    for (const clause of raw.split(CLAUSE_SPLIT)) {
+      const seg = clause.trim();
+      if (!seg) continue;
+      if (CITATION_RE.test(seg)) continue;
+
+      BAND_RE.lastIndex = 0;
+      let m;
+      while ((m = BAND_RE.exec(seg)) !== null) {
+        bands.push({ line, label: m[3] === '没有' ? '无' : m[3], min: Number(m[1]), max: Number(m[2]) });
+      }
+      const r = seg.match(RANGE_RE);
+      if (r) ranges.push({ line, min: Number(r[1]), max: Number(r[2]) });
+    }
+  }
+
+  const badLabels = new Set();
+  let threshold_change = null;
+  for (const b of bands) {
+    const std = (scale.bands || []).find(x => x.label === b.label);
+    if (!std) continue;
+    if (b.min === std.min && b.max === std.max) continue;
+    badLabels.add(b.label);
+    if (threshold_change) continue;
+    threshold_change = {
+      label: b.label,
+      found: b.min,
+      found_max: b.max,
+      standard: std.min,
+      standard_max: std.max,
+      direction: b.min > std.min ? '抬高' : b.min < std.min ? '降低' : '区间异常',
+      line: b.line
+    };
+  }
+  if (threshold_change) threshold_change.conflicts = badLabels.size;
+
+  const badRanges = ranges.filter(r => r.max !== scale.scoring.max);
+  let range_change = null;
+  if (badRanges.length) {
+    const first = badRanges[0];
+    range_change = {
+      found_max: first.max,
+      standard_max: scale.scoring.max,
+      direction: first.max > scale.scoring.max ? '抬高' : '降低',
+      line: first.line,
+      conflicts: new Set(badRanges.map(r => r.max)).size
+    };
+  }
+
+  return { threshold_change, range_change, bands_seen: bands.length };
+}
+
+function inversions(seq) {
+  let n = 0;
+  for (let i = 0; i < seq.length; i++) for (let j = i + 1; j < seq.length; j++) if (seq[i] > seq[j]) n += 1;
+  return n;
+}
+
+/** 结构校验：产出降档红旗与提示项，不在这里定档。 */
+function detectStructure({ primary, scale, pre, mixed, scoring }) {
+  const flags = [];
+  const hints = [];
+
+  // 拼接优先：内容已经横跨两份量表，再按单份量表说「缺了第 9 题」就是错的。
+  if (mixed) {
+    flags.push('F_mixed');
+    return { flags, hints };
+  }
+
+  // 证据不足时不下结构结论：只认出 0–2 条，凭什么说「风险条目被删」。
+  const usable = primary.C >= 3;
+  if (usable) {
+    if ((scale.critical_items || []).some(no => primary.missing.includes(no))) flags.push('F_critical');
+    // 标准是几级选项由量表自己说了算：PHQ-9 是 4 级，WHO-5 是 6 级。
+    if (pre.option_levels !== null && pre.option_levels !== (scale.option_levels || 4)) flags.push('F_option');
+    // 等级数相同、措辞不同（K10 的「全部时间 / 一部分时间 / 无」对「所有时间 / 有些时候 / 几乎没有」）：
+    // 这是要如实说出来的差异，但等级结构没变，所以只作提示，不改档位。
+    if (pre.option_set && scale.options && pre.option_set.length === (scale.option_levels || 4)) {
+      const std = scale.options.map(o => o.label);
+      if (pre.option_set.some(lb => !std.includes(lb))) hints.push('F_option_wording');
+    }
+    if (scoring.threshold_change) flags.push('F_threshold');
+    if (scoring.range_change) flags.push('F_range');
+  }
+
+  const seq = primary.matched.map(p => p.item);
+  if (usable && inversions(seq) > scale.item_count / 3) hints.push('F_order');
+  if (primary.extra >= 3) hints.push('F_extra');
+  if (primary.suspect.length > 0) hints.push('suspect');
+
+  return { flags, hints };
+}
+
+/**
+ * 归责：缺的条目到底该怪谁的文本，只影响措辞，不影响档位。
+ * 三档之外新增 unrecognized：编号在、也有文字，但改动太大认不出——
+ * 这既不能归责于发布者（可能对方就是这么写的），也不能说用户没贴。
+ */
+function attribution({ missing, pre, rawText }) {
+  if (!missing.length) return 'n/a';
+  const contentNo = new Set(pre.numberedLines.filter(n => n.hasContent).map(n => n.no));
+  const emptyNo = new Set(pre.numberedLines.filter(n => !n.hasContent).map(n => n.no));
+
+  // 注意：不能拿裸「完整版」当完整性声明。
+  // 广告行「关注领取完整版报告」里的「完整版」说的是别处有完整版，不是「我这段是完整的」。
+  if (/共\s*\d+\s*题|以下\s*\d+\s*题|全部\s*\d+\s*题|一共\s*\d+\s*题|本(测试|量表|问卷).{0,6}完整/.test(rawText)) return 'source_omission';
+  // 文本自己标了第 N 题、却在该行什么都没写，这是文本自身的缺失
+  if (missing.some(no => emptyNo.has(no))) return 'source_omission';
+  // 每条缺失的题号都有带内容的文字对不上，属于「认不出」，不归责任何一方
+  if (missing.every(no => contentNo.has(no))) return 'unrecognized';
+  return 'input_truncated';
+}
+
+function evidenceLevel({ validItems, C, dropRate }) {
+  if (validItems < 3) return 'E3';
+  if (C <= 1) return 'E3';
+  if (C < 3 || dropRate >= 0.8) return 'E2';
+  return 'E1';
+}
+
+/**
+ * 定档。求值顺序即 §7.3 规则表，首个命中即返回。
+ * 相对 v0.3 原文的两处必要收紧（详见 docs/02）：
+ *  1) F_mixed 直接定 D，不再被 E2 门禁挡住（否则高覆盖拼接永远进不了 D）；
+ *  2) E2 且非拼接时给「保守下限 C」，不允许在部分证据上判 A / B。
+ */
+function decide(ctx) {
+  const { validItems, C, cov, rr, dropRate, flags, missingCount = 0 } = ctx;
+  const level = evidenceLevel({ validItems, C, dropRate });
+
+  if (level === 'E3') {
+    const reason = validItems < 3
+      ? '有效题目少于 3 行，没法比对'
+      : C === 0
+        ? '没对上任何已知量表，不代表它有问题，只代表我们比对不上'
+        : '只对上 1 道题，单条不足以锁定量表';
+    return { verdict: 'E', evidence_level: level, reason };
+  }
+
+  if (flags.includes('F_mixed')) {
+    return { verdict: 'D', evidence_level: level, reason: '内容同时对应两份量表' };
+  }
+
+  if (level === 'E2') {
+    return { verdict: 'C', evidence_level: level, reason: '可比对的部分不足，按保守下限判 C' };
+  }
+
+  if (flags.includes('F_critical')) return { verdict: 'C', evidence_level: level, reason: '风险条目缺失' };
+  if (flags.includes('F_option')) return { verdict: 'C', evidence_level: level, reason: '选项等级数不一致' };
+  if (flags.includes('F_threshold')) return { verdict: 'C', evidence_level: level, reason: '评分分界线被改动' };
+  if (flags.includes('F_range')) return { verdict: 'C', evidence_level: level, reason: '计分区间不一致' };
+  // 有题缺就是删改，不是改写。这一步与「有没有高危条目」无关：
+  // WHO-5 这类没有高危题的量表，删掉一题只会把覆盖率压到 0.8，
+  // 若不加这一条就会被判成 B（改写），把「少了一题」说成「换了说法」。
+  if (missingCount > 0) return { verdict: 'C', evidence_level: level, reason: '有题目缺失' };
+  if (cov < 0.5) return { verdict: 'C', evidence_level: level, reason: '覆盖不足一半' };
+  if (cov < 0.8) return { verdict: 'C', evidence_level: level, reason: '覆盖不足八成' };
+  if (rr > 0.3) return { verdict: 'C', evidence_level: level, reason: '改写比例过高' };
+  if (cov >= 0.95 && rr <= 0.1) return { verdict: 'A', evidence_level: level, reason: '逐字一致' };
+  if (cov >= 0.95) return { verdict: 'B', evidence_level: level, reason: '存在改写' };
+  return { verdict: 'B', evidence_level: level, reason: '少量改写' };
+}
+
+function confidenceOf({ cov, avg, extra, C }) {
+  const penalty = 1 - Math.min(extra, C) / Math.max(C, 1);
+  return Number((0.5 * cov + 0.3 * avg + 0.2 * penalty).toFixed(3));
+}
+
+function tierOf(conf) {
+  if (conf >= 0.85) return '明确';
+  if (conf >= 0.7) return '标准';
+  return '保守';
+}
+
+const WORDING = {
+  A: { 明确: '与标准量表一致', 标准: '与标准量表一致', 保守: '比对结果接近一致，建议核对原文' },
+  B: { 明确: '题目意思在，措辞被改过', 标准: '存在改写', 保守: '疑似改写，证据有限' },
+  C: { 明确: '与标准版本存在差异（可逐条列出）', 标准: '存在差异', 保守: '疑似存在差异，本次证据不足以定论' },
+  D: { 明确: '混了不止一个量表', 标准: '疑似拼接', 保守: '疑似拼接' },
+  E: { 明确: '未能识别，不作判断', 标准: '未能识别，不作判断', 保守: '未能识别，不作判断' }
+};
+
+function wordingOf(verdict, conf) {
+  return WORDING[verdict][tierOf(conf)];
+}
+
+const CONFIDENCE_LABEL = { 明确: '高', 标准: '中', 保守: '低' };
+
+function phraseHits(rawLines) {
+  const hits = [];
+  const RULES = [
+    { type: '确诊', re: /确诊|治愈|根治|包治|药到病除/ },
+    { type: '疗效承诺', re: /保证.{0,6}(好|治愈|见效)|百分百/ }
+  ];
+  for (const { raw } of rawLines) {
+    for (const r of RULES) if (r.re.test(raw) && !hits.includes(r.type)) hits.push(r.type);
+  }
+  return hits.map(type => ({ type }));
+}
+
+
+
+// 结果模型 → 展示块。所有句子里的数字都从字段取，模板不写死任何数字。
+// 这里只产出结构化块，不产出 HTML：UI 负责样式，测试负责断言语义。
+
+const TIER_ORDER = ['明确', '标准', '保守'];
+
+function noteOf(scaleId, no) {
+  const s = SCALES.find(x => x.scale_id === scaleId);
+  const item = s && s.items.find(i => i.no === no);
+  return item ? item.note : '';
+}
+
+function fmt(x, digits = 3) {
+  return Number(x).toFixed(digits).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+function renderBlocks(r) {
+  const blocks = [];
+  const s = r.stats;
+
+  blocks.push({
+    type: 'head',
+    verdict: r.verdict,
+    verdict_text: r.verdict_text,
+    confidence: r.confidence,
+    confidence_label: r.confidence_label,
+    wording: r.wording,
+    evidence_level: r.evidence_level
+  });
+
+  blocks.push({
+    type: 'basis',
+    text: `本次比对基准：${r.version_lock.display}（${r.version_lock.citation}；${r.version_lock.cn_source}）。`
+  });
+
+  if (r.verdict === 'E') {
+    blocks.push({ type: 'empty', text: `${r.verdict_reason}。` });
+    blocks.push({
+      type: 'tail',
+      text: '这段文字我们没有做判断，不是判定它有问题。如果你想核对某一份具体量表，把完整题目贴进来会更准。'
+    });
+    return blocks;
+  }
+
+  if (r.verdict === 'D') {
+    blocks.push({
+      type: 'sentence',
+      text: `这段内容同时对应 ${r.components.length} 份量表，不是同一份量表的不同版本。`
+    });
+    blocks.push({
+      type: 'components',
+      items: r.components.map(c => ({
+        title: `${c.display}｜命中 ${c.C}/${c.N}`,
+        role: c.role === 'primary' ? '命中最多' : '另一份',
+        detail: c.missing.length ? `缺第 ${c.missing.join('、')} 题` : '全部对上',
+        scale_id: c.scale_id
+      }))
+    });
+    blocks.push({
+      type: 'warn',
+      text: '两份量表的计分方式和分界数字不同，混在一起算总分没有意义。'
+    });
+    blocks.push({ type: 'tail', text: '以上只描述文本差异，不涉及对你个人状态的判断。如果你最近确实不太好，不必等测试结果，可以拨打 12356。' });
+    return blocks;
+  }
+
+  if (r.verdict === 'A') {
+    blocks.push({
+      type: 'sentence',
+      text: `你贴的 ${s.lines} 行文字里，${s.C} 行与标准版本逐字一致。`
+    });
+  } else if (r.verdict === 'B') {
+    blocks.push({
+      type: 'sentence',
+      text: `你贴的 ${s.lines} 行文字里，${s.C} 行能与标准版本对应：${s.M} 行逐字一致，${s.P} 行措辞被改过。`
+    });
+  } else {
+    blocks.push({
+      type: 'sentence',
+      text: `你贴的 ${s.lines} 行文字里，${s.C} 行能与标准版本对应：${s.M} 行逐字一致，${s.P} 行措辞被改过。`
+    });
+  }
+
+  if (s.dropped > 0) {
+    blocks.push({
+      type: 'note',
+      text: `另有 ${s.dropped} 行是指导语、广告或评分说明，未参与比对。`
+    });
+  }
+
+  if (r.critical_missing.length) {
+    const no = r.critical_missing[0];
+    const note = noteOf(r.version_lock.scale_id, no);
+    const blame = r.attribution === 'source_omission'
+      ? `这段文字里缺第 ${no} 题。`
+      : r.attribution === 'unrecognized'
+        ? `第 ${no} 题对不上，你贴的这段里有一段文字疑似是它，但改动太大，认不出。`
+        : `你贴的这段里没有第 ${no} 题，不代表原测试没有它——如果你是从别处节选来的，建议找到完整版再看这一题。`;
+    blocks.push({
+      type: 'critical',
+      title: `最要紧的一条：第 ${no} 题不在这段文字里。`,
+      body: `标准 ${r.version_lock.display.split(' ')[0]} 的第 ${no} 题问的是「${note}」，是整份表里直接指向风险的一题。${blame}`
+    });
+  }
+
+  const diffs = [];
+  const otherMissing = r.missing_items.filter(no => !r.critical_missing.includes(no));
+  const suspectSet = new Set(r.suspect_pairs.map(p => p.candidate_item));
+  for (const no of otherMissing) {
+    const note = noteOf(r.version_lock.scale_id, no);
+    if (suspectSet.has(no)) {
+      diffs.push({ kind: 'unrecognized', text: `第 ${no} 题对不上（有一段文字疑似是它，可能被大幅改写）` });
+    } else {
+      diffs.push({ kind: 'missing', text: `第 ${no} 题缺失${note ? `（问的是${note}）` : ''}` });
+    }
+  }
+  for (const p of r.evidence.filter(e => e.level === 'paraphrase')) {
+    diffs.push({ kind: 'paraphrase', text: `第 ${p.item} 题措辞被改（相似度 ${fmt(p.sim)}），意思仍在` });
+  }
+  if (r.suspect_pairs.length) {
+    const top = r.suspect_pairs[0];
+    diffs.push({
+      kind: 'suspect',
+      text: `${r.suspect_pairs.length} 条疑似改写，最接近第 ${top.candidate_item} 题（相似度 ${fmt(top.sim)}），未计入覆盖`
+    });
+  }
+  if (r.threshold_change) {
+    const more = r.threshold_change.conflicts > 1 ? `（文中共有 ${r.threshold_change.conflicts} 处不一致，这里列第一处）` : '';
+    diffs.push({
+      kind: 'threshold',
+      text: `评分分界线被改动：「${r.threshold_change.label}」的起点文中写 ${r.threshold_change.found}，标准是 ${r.threshold_change.standard}（${r.threshold_change.direction}）${more}`
+    });
+  }
+  if (r.range_change) {
+    const more = r.range_change.conflicts > 1 ? `（文中共有 ${r.range_change.conflicts} 种写法，这里列第一处）` : '';
+    diffs.push({
+      kind: 'range',
+      text: `计分区间不一致：文中总分上限 ${r.range_change.found_max}，标准是 ${r.range_change.standard_max}（${r.range_change.direction}）${more}`
+    });
+  }
+  if (r.option_levels.detected !== null && r.option_levels.detected !== r.option_levels.standard) {    const more = r.option_levels.detected < r.option_levels.standard ? '被压缩成' : '被扩成';
+    diffs.push({
+      kind: 'option',
+      text: `选项等级数不同：文中${more} ${r.option_levels.detected} 级，标准版本是 ${r.option_levels.standard} 级`
+    });
+  }
+  if (r.hints.includes('F_option_wording')) {
+    const d = (r.option_labels && r.option_labels.detected) || [];
+    const st = (r.option_labels && r.option_labels.standard) || [];
+    diffs.push({
+      kind: 'option-wording',
+      text: `选项措辞与标准版本不同：文中用「${d.join(' / ')}」，标准用「${st.join(' / ')}」。等级数相同，仍按题目文字逐条比对`
+    });
+  }
+  if (s.extra > 0) {
+    diffs.push({ kind: 'extra', text: `${s.extra} 行文字未对上任何标准条目` });
+  }
+  if (r.hints.includes('F_order')) {
+    diffs.push({ kind: 'order', text: '题目顺序与标准版本不同（只影响阅读顺序，不影响是否一致）' });
+  }
+  if (diffs.length) blocks.push({ type: 'diffs', items: diffs });
+
+  blocks.push({
+    type: 'tail',
+    text: '以上只描述文本差异，不涉及对你个人状态的判断。如果你最近确实不太好，不必等测试结果，可以拨打 12356。'
+  });
+
+  return blocks;
+}
+
+function compact(arr) {
+  return arr.join('、');
+}
+
+function renderText(r) {
+  return renderBlocks(r).map(b => {
+    if (b.type === 'head') return `判定 ${b.verdict}（${b.verdict_text}）｜置信度 ${b.confidence}（${b.confidence_label}）｜表述 ${b.wording}｜证据等级 ${b.evidence_level}`;
+    if (b.type === 'diffs') return b.items.map(i => `· ${i.text}`).join('\n');
+    if (b.type === 'critical') return `${b.title}\n${b.body}`;
+    if (b.type === 'components') return b.items.map(i => `${i.title}｜${i.detail}`).join('\n');
+    return b.text;
+  }).join('\n\n');
+}
+
+
+
+// AI 顾问层的「边界件」：请求白名单、输出检查、系统提示词。
+// 网络调用在 aiClient.js；这里只负责「哪些字段能出去」和「什么样的输出不许上屏」。
+const AI_ENABLED = true;
+
+const SYSTEM_PROMPT = `你是一个文本核验助手，服务于一个「心理测评验真」工具。
+
+【你能看到的】
+用户粘贴过一段自称心理测试的文字，系统已用确定性规则完成比对。
+你收到的是比对结果的摘要字段，不含用户原文、不含题干全文。
+你只能使用这些字段，不得推测缺失的信息。
+
+【你必须做的】
+用平实的中文写三段，总长不超过 260 字：
+1. 差异说明：这份测试和标准量表差在哪（只复述字段里的事实）；
+2. 影响说明：这些差异会让读数产生什么偏差；
+3. 行动建议：用户可以带着哪 2-3 个具体问题去问医生或专业人士。
+
+【绝对禁止】
+- 不得判断用户本人是否有任何心理问题、疾病或风险等级；
+- 不得使用「你有 / 你患有 / 你属于」「确诊」「抑郁」「焦虑症」等对个人的判定；
+- 不得给出用药、剂量、治疗、疗程建议；
+- 不得推翻或质疑 verdict；
+- 不得编造字段里没有的信息；
+- 不得输出购买、关注、私信等任何引导；
+- 不得使用感叹号。
+
+【语气】
+像懂行的朋友解释一份说明书，不煽情、不吓人、不安慰过度。
+若 critical_missing 非空，必须单独点出，并说明这不等于原测试没有该题。`;
+
+/**
+ * 字段白名单：默认不发，新增字段必须显式加入。
+ * 明确不发：任何 raw 原文、行号、命中词文本。
+ */
+function whitelistPreview(r) {
+  return {
+    version_lock: { display: r.version_lock.display, citation: r.version_lock.citation },
+    verdict: r.verdict,
+    evidence_level: r.evidence_level,
+    confidence_tier: r.confidence_tier,
+    wording: r.wording,
+    attribution: r.attribution,
+    stats: {
+      N: r.stats.N, C: r.stats.C, cov: r.stats.cov, rr: r.stats.rr,
+      extra: r.stats.extra, suspect: r.stats.suspect, dropped: r.stats.dropped
+    },
+    missing_items: r.missing_items,
+    critical_missing: r.critical_missing,
+    flags: r.flags,
+    hints: r.hints,
+    components: r.components.map(c => ({
+      scale_id: c.scale_id, version: c.version, C: c.C, N: c.N, missing: c.missing
+    })),
+    threshold_change: r.threshold_change
+      ? { label: r.threshold_change.label, found: r.threshold_change.found, standard: r.threshold_change.standard }
+      : null,
+    evidence: r.evidence.map(e => ({ item: e.item, level: e.level, sim: e.sim })),
+    suspect_pairs: r.suspect_pairs.map(p => ({ candidate_item: p.candidate_item, sim: p.sim })),
+    phrase_hits: r.phrase_hits.map(p => p.type)
+  };
+}
+
+function buildAIRequest(r, provider = 'deepseek') {
+  return {
+    provider,
+    temperature: 0.2,
+    max_tokens: 700,
+    stream: true,
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: JSON.stringify(whitelistPreview(r)) }
+    ]
+  };
+}
+
+// 归一化后再匹配：先去掉空白与分隔符，否则「不 要 关 注」能绕过关键词。
+function checkNorm(s) {
+  return String(s).replace(/[\s·•・\-—–\.\|/_,，。、（）()【】\[\]]/g, '');
+}
+
+const BANNED = [
+  { re: /确诊|诊断为|治愈|根治|疗程|剂量|处方|开药|停药/, reason: '出现医疗断言（确诊/治愈/用药等）' },
+  { re: /你(患有|得了|确诊|属于.{0,6}(抑郁|焦虑|障碍|症))/, reason: '对用户本人下了判断' },
+  { re: /你有(抑郁|焦虑|障碍|病)|你很可能/, reason: '对用户本人下了判断' },
+  { re: /购买|私信|扫码|加微信|领取|优惠|下单/, reason: '出现引流或售卖引导' },
+  { re: /关注(?!自己|你的|您|情绪|身体|睡眠|感受|变化|健康)/, reason: '出现引流或售卖引导' },
+  { re: /包治|百分百|保证(能|可)?(治|好|见效)/, reason: '出现疗效承诺' }
+];
+
+function checkOutput(text) {
+  const t = String(text || '');
+  if (!t.trim()) return { ok: false, reason: '输出为空' };
+  if (/[!！]/.test(t)) return { ok: false, reason: '出现感叹号' };
+  const norm = checkNorm(t);
+  for (const b of BANNED) {
+    if (b.re.test(norm)) return { ok: false, reason: b.reason };
+  }
+  return { ok: true, reason: '' };
+}
+
+
+// AI 解释层：出站字段校验、请求构造、流式接收、失败分级。
+// 契约（docs/03 决策三）：
+//  · 用户点了才发，不自动调用；AI 只改 AI 卡，不改规则层结果。
+//  · 出站字段逐项做类型/枚举/范围校验，未知字段直接丢弃。
+//  · 流式只负责传输：先在本地攒完，通过内容检查后才整段展示，不先上屏再删。
+//  · 错误信息里不出现密钥，也不出现用户原文。
+
+const PROVIDERS = {
+  deepseek: {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    base: 'https://api.deepseek.com',
+    model: 'deepseek-chat',
+    keyHint: 'sk-…',
+    cors: '已实测允许浏览器直连'
+  },
+  openrouter: {
+    id: 'openrouter',
+    label: 'OpenRouter',
+    base: 'https://openrouter.ai/api/v1',
+    model: 'openai/gpt-4o-mini',
+    keyHint: 'sk-or-…',
+    cors: '已实测允许浏览器直连'
+  },
+  custom: {
+    id: 'custom',
+    label: '自定义 OpenAI 兼容端点',
+    base: '',
+    model: '',
+    keyHint: '按你的服务商要求',
+    cors: '能否直连取决于该端点的跨域设置'
+  }
+};
+
+const LIMITS = {
+  outboundBytes: 6000,
+  timeoutMs: 60000,
+  maxOutputChars: 2000,
+  maxSseBytes: 400000
+};
+
+const ENUMS = {
+  verdict: ['A', 'B', 'C', 'D', 'E'],
+  evidence_level: ['E1', 'E2', 'E3'],
+  confidence_tier: ['明确', '标准', '保守'],
+  attribution: ['n/a', 'source_omission', 'input_truncated', 'unrecognized', 'unknown'],
+  level: ['exact', 'paraphrase', 'suspect']
+};
+
+const FLAG_ENUM = ['F_critical', 'F_option', 'F_threshold', 'F_range', 'F_mixed'];
+const HINT_ENUM = ['F_order', 'F_extra', 'suspect'];
+
+class AIError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = 'AIError';
+    this.code = code;
+  }
+}
+
+const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : null);
+const num = (v, min, max) => (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : null);
+const int = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : null);
+const enumOf = (v, list) => (list.includes(v) ? v : null);
+const intList = (v, max) => (Array.isArray(v) ? v.filter(n => int(n, 1, max) !== null).slice(0, max) : []);
+const enumList = (v, list) => (Array.isArray(v) ? [...new Set(v.filter(x => list.includes(x)))] : []);
+
+/**
+ * 逐字段校验后的出站对象。任何不认识的键、类型不对的值，一律不进请求。
+ * 返回 dropped，让界面能如实显示「丢弃了哪些字段」，而不是悄悄改数据。
+ */
+function sanitizeOutbound(p) {
+  const dropped = [];
+  const out = {};
+  if (!p || typeof p !== 'object') return { value: null, dropped: ['*'] };
+
+  const vl = p.version_lock;
+  if (vl && str(vl.display, 80)) {
+    out.version_lock = { display: str(vl.display, 80), citation: str(vl.citation, 80) || '' };
+  } else dropped.push('version_lock');
+
+  const pickEnum = (key) => {
+    const v = enumOf(p[key], ENUMS[key]);
+    if (v === null) dropped.push(key); else out[key] = v;
+  };
+  pickEnum('verdict');
+  pickEnum('evidence_level');
+  pickEnum('confidence_tier');
+
+  const wording = str(p.wording, 40);
+  if (wording) out.wording = wording; else dropped.push('wording');
+
+  const attribution = enumOf(p.attribution, ENUMS.attribution);
+  if (attribution) out.attribution = attribution; else dropped.push('attribution');
+
+  const s = p.stats || {};
+  const stats = {};
+  for (const [k, span] of Object.entries({ N: [0, 40], C: [0, 40], extra: [0, 400], suspect: [0, 400], dropped: [0, 400] })) {
+    const v = int(s[k], span[0], span[1]);
+    if (v !== null) stats[k] = v;
+  }
+  for (const k of ['cov', 'rr']) {
+    const v = num(s[k], 0, 1);
+    if (v !== null) stats[k] = Math.round(v * 1000) / 1000;
+  }
+  if (Object.keys(stats).length) out.stats = stats; else dropped.push('stats');
+
+  const N = int(s.N, 0, 40) || 9;
+  out.missing_items = intList(p.missing_items, N);
+  out.critical_missing = intList(p.critical_missing, N);
+
+  const flags = enumList(p.flags, FLAG_ENUM);
+  if (flags.length) out.flags = flags;
+  const hints = enumList(p.hints, HINT_ENUM);
+  if (hints.length) out.hints = hints;
+
+  const comps = Array.isArray(p.components) ? p.components.slice(0, 4) : [];
+  if (comps.length) {
+    out.components = comps.map(c => ({
+      scale_id: str(c.scale_id, 16),
+      version: str(c.version, 8),
+      C: int(c.C, 0, 40),
+      N: int(c.N, 0, 40),
+      missing: intList(c.missing, int(c.N, 0, 40) || 40)
+    })).filter(c => c.scale_id && c.version);
+  }
+
+  const tc = p.threshold_change;
+  if (tc && int(tc.found, 0, 200) !== null) {
+    out.threshold_change = { label: str(tc.label, 12), found: int(tc.found, 0, 200), standard: int(tc.standard, 0, 200) };
+  } else out.threshold_change = null;
+
+  const ev = Array.isArray(p.evidence) ? p.evidence.slice(0, 40) : [];
+  out.evidence = ev.map(e => ({
+    item: int(e.item, 1, 40),
+    level: enumOf(e.level, ENUMS.level),
+    sim: num(e.sim, 0, 1)
+  })).filter(e => e.item && e.level);
+
+  const sp = Array.isArray(p.suspect_pairs) ? p.suspect_pairs.slice(0, 20) : [];
+  out.suspect_pairs = sp.map(e => ({ candidate_item: int(e.candidate_item, 1, 40), sim: num(e.sim, 0, 1) }))
+    .filter(e => e.candidate_item);
+
+  out.phrase_hits = Array.isArray(p.phrase_hits) ? p.phrase_hits.map(s2 => str(s2, 12)).filter(Boolean).slice(0, 6) : [];
+
+  // 兜底：白名单之外的键一个都不留
+  for (const k of Object.keys(p)) if (!(k in out)) dropped.push(k);
+
+  return { value: out, dropped };
+}
+
+function resolveEndpoint({ provider, base }) {
+  const p = PROVIDERS[provider] || PROVIDERS.deepseek;
+  const raw = (base || p.base || '').trim().replace(/\/+$/, '');
+  if (!raw) throw new AIError('bad_base', '端点地址还没有填写。');
+  if (!/^https:\/\/[^\s]+$/i.test(raw)) throw new AIError('bad_base', '端点需要是 https 开头的完整地址。');
+  return `${raw}/chat/completions`;
+}
+
+function buildRequest({ provider, base, model, apiKey, preview, stream = true }) {
+  if (!apiKey || !apiKey.trim()) throw new AIError('no_key', '还没有填写密钥。');
+  const url = resolveEndpoint({ provider, base });
+  const clean = sanitizeOutbound(preview);
+  if (!clean.value || !clean.value.verdict) throw new AIError('payload_bad', '结果字段没有通过校验，已停止发送。');
+
+  const body = {
+    model: (model || PROVIDERS[provider]?.model || 'deepseek-chat').trim(),
+    temperature: 0.2,
+    max_tokens: 700,
+    stream,
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: JSON.stringify(clean.value) }
+    ]
+  };
+  const payload = JSON.stringify(body);
+  const bytes = new TextEncoder().encode(payload).length;
+  if (bytes > LIMITS.outboundBytes) {
+    throw new AIError('payload_too_large', '要发送的字段超出上限，已停止发送。可以换一段更短的文本再试。');
+  }
+
+  return {
+    url,
+    bytes,
+    dropped: clean.dropped,
+    model: body.model,
+    init: {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey.trim()}`
+      },
+      body: payload
+    }
+  };
+}
+
+const STATUS_MESSAGE = {
+  400: ['bad_request', '服务商认为请求格式不对，已停止。'],
+  401: ['bad_key', '密钥无效或没有权限。'],
+  403: ['bad_key', '密钥没有这个模型的权限。'],
+  404: ['bad_model', '端点或模型名不存在，请检查填写。'],
+  413: ['payload_too_large', '请求体太大，已停止发送。'],
+  429: ['rate_limit', '请求太频繁或额度用尽，稍后再试。'],
+  500: ['server', '服务商暂时出错，稍后再试。'],
+  502: ['server', '服务商网关出错，稍后再试。'],
+  503: ['server', '服务商暂时不可用，稍后再试。']
+};
+
+function mapStatus(status) {
+  const hit = STATUS_MESSAGE[status];
+  return hit ? new AIError(hit[0], hit[1]) : new AIError('http', `服务商返回了 ${status}，已停止。`);
+}
+
+function collectDelta(json) {
+  const choice = json?.choices?.[0];
+  if (!choice) return '';
+  return choice.delta?.content || choice.message?.content || choice.text || '';
+}
+
+/**
+ * 发起一次解释请求。
+ * 只返回结果，不碰 DOM：拿到的文本一定已经过内容检查，未通过就返回 blocked。
+ */
+async function explain(options) {
+  const {
+    provider, base, model, apiKey, preview,
+    onProgress = () => {},
+    signal,
+    fetchImpl = globalThis.fetch
+  } = options;
+
+  if (typeof fetchImpl !== 'function') throw new AIError('network', '这个环境没有可用的网络请求能力。');
+  const req = buildRequest({ provider, base, model, apiKey, preview });
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new AIError('timeout', '等待超时，已停止。')), LIMITS.timeoutMs);
+  const relay = () => ctrl.abort(new AIError('aborted', '已取消。'));
+  if (signal) {
+    if (signal.aborted) { clearTimeout(timer); throw new AIError('aborted', '已取消。'); }
+    signal.addEventListener('abort', relay, { once: true });
+  }
+
+  try {
+    let res;
+    const abortError = () => (ctrl.signal.reason instanceof AIError ? ctrl.signal.reason : new AIError('aborted', '已取消。'));
+    // 端点不回包时，光靠 fetch 自己断开不够稳，这里额外用信号竞速兜住
+    const raceAbort = new Promise((_, reject) => {
+      ctrl.signal.addEventListener('abort', () => reject(abortError()), { once: true });
+    });
+
+    try {
+      res = await Promise.race([fetchImpl(req.url, { ...req.init, signal: ctrl.signal }), raceAbort]);
+    } catch (err) {
+      if (err instanceof AIError) throw err;
+      if (ctrl.signal.aborted) throw abortError();
+      throw new AIError('network', '网络没有连通，已停止请求。规则层结果不受影响。');
+    }
+
+    if (!res.ok) throw mapStatus(res.status);
+
+    const ctype = (res.headers?.get?.('content-type') || '').toLowerCase();
+    let text = '';
+    let received = 0;
+
+    const push = (piece) => {
+      if (!piece) return;
+      text += piece;
+      received = text.length;
+      if (received > LIMITS.maxOutputChars) throw new AIError('too_long', '返回内容超出上限，已停止并整段隐藏。');
+      onProgress(received);
+    };
+
+    if (ctype.includes('application/json') || !res.body?.getReader) {
+      // 非流式响应：整段 JSON 或纯文本
+      const raw = await res.text();
+      let body = '';
+      try {
+        const json = JSON.parse(raw);
+        body = json?.choices?.[0]?.message?.content || '';
+      } catch {
+        body = raw; // 协议约定三段纯文本，不把 JSON 解析失败当失败
+      }
+      push(body);
+    } else {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let sseBytes = 0;
+      let done = false;
+
+      while (!done) {
+        const { value, done: end } = await reader.read();
+        if (end) break;
+        sseBytes += value.byteLength;
+        if (sseBytes > LIMITS.maxSseBytes) throw new AIError('too_long', '返回内容超出上限，已停止并整段隐藏。');
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith(':')) continue;
+          if (!trimmed.startsWith('data:')) continue;
+          const data = trimmed.slice(5).trim();
+          if (data === '[DONE]') { done = true; break; }
+          let piece = '';
+          try {
+            piece = collectDelta(JSON.parse(data));
+          } catch {
+            continue; // 单个分片不是合法 JSON 就跳过，不影响整体
+          }
+          push(piece);
+        }
+      }
+      const tail = buffer.trim();
+      if (tail.startsWith('data:') && tail.slice(5).trim() !== '[DONE]') {
+        try { push(collectDelta(JSON.parse(tail.slice(5).trim()))); } catch (err) { if (err instanceof AIError) throw err; }
+      }
+    }
+
+    const finalText = text.trim();
+    if (!finalText) throw new AIError('empty', '模型没有返回内容。');
+
+    const verdict = checkOutput(finalText);
+    if (!verdict.ok) throw new AIError('blocked', `解读未通过内容检查（${verdict.reason}），已整段隐藏。`);
+
+    return { ok: true, text: finalText, model: req.model, provider, received, dropped: req.dropped, bytes: req.bytes };
+  } catch (err) {
+    if (err instanceof AIError) throw err;
+    if (ctrl.signal.aborted) {
+      throw ctrl.signal.reason instanceof AIError ? ctrl.signal.reason : new AIError('aborted', '已取消。');
+    }
+    throw new AIError('unknown', '请求没有完成，规则层结果不受影响。');
+  } finally {
+    clearTimeout(timer);
+    if (signal) signal.removeEventListener('abort', relay);
+  }
+}
+
+
+// 引擎：把预处理、比对、规则、结果模型串起来。UI 与测试共用同一个入口。
+const R = coreAPI;
+function compiled(scale) {
+  if (!scale.normItems) scale.normItems = scale.items.map(it => textNorm(it.text));
+  return scale;
+}
+
+function analyze(text, opts = {}) {
+  const pre = preprocess(text);
+  const pool = (opts.scaleId ? SCALES.filter(s => s.scale_id === opts.scaleId) : SCALES).map(compiled);
+
+  const matches = pool.map(s => matchItems(pre.lines_kept, s));
+  matches.sort((a, b) => b.C - a.C); // 稳定排序：C 相同则保持量表库顺序
+
+  const primary = matches[0];
+  const scale = pool.find(s => s.scale_id === primary.scale_id);
+  const mixed = matches.filter(m => m.C >= 3).length >= 2;
+
+  const scoring = R.scanScoring(pre.rawLines, scale);
+  const { flags, hints } = R.detectStructure({ primary, scale, pre, mixed, scoring });
+
+  const validItems = pre.lines_kept.length;
+  const totalLines = validItems + pre.dropped.length;
+  const dropRate = totalLines ? Number((pre.dropped.length / totalLines).toFixed(4)) : 0;
+
+  const decision = R.decide({
+    validItems, C: primary.C, cov: primary.cov, rr: primary.rr, dropRate, flags,
+    missingCount: primary.missing.length
+  });
+
+  const attribution = (decision.verdict === 'D' || decision.verdict === 'E')
+    ? 'n/a'
+    : R.attribution({ missing: primary.missing, pre, rawText: text });
+
+  const confidence = R.confidenceOf({ cov: primary.cov, avg: primary.avg, extra: primary.extra, C: primary.C });
+  const tier = R.tierOf(confidence);
+  const wording = R.wordingOf(decision.verdict, confidence);
+
+  const components = matches
+    .filter(m => m.C >= 1)
+    .map((m, i) => {
+      const s = pool.find(x => x.scale_id === m.scale_id);
+      return {
+        scale_id: m.scale_id,
+        version: m.version,
+        display: s.display,
+        role: i === 0 ? 'primary' : 'secondary',
+        C: m.C,
+        N: s.item_count,
+        missing: m.missing,
+        exact: m.M,
+        paraphrase: m.P,
+        cov: m.cov
+      };
+    });
+
+  // 只有真的举起了降档红旗，才允许在界面上写「最要紧的一条」。
+  // 否则 E 档、D 档也会挂一条「第 9 题不在这段里」，与判定自相矛盾。
+  const criticalMissing = flags.includes('F_critical')
+    ? primary.missing.filter(no => (scale.critical_items || []).includes(no))
+    : [];
+
+  return {
+    schema: 'mk.result/1',
+    version_lock: {
+      scale_id: scale.scale_id,
+      version: scale.version,
+      display: scale.display,
+      citation: scale.citation,
+      cn_source: scale.cn_source
+    },
+    verdict: decision.verdict,
+    verdict_text: R.VERDICT_TEXT[decision.verdict],
+    verdict_reason: decision.reason,
+    evidence_level: decision.evidence_level,
+    confidence,
+    confidence_tier: tier,
+    confidence_label: R.CONFIDENCE_LABEL[tier],
+    wording,
+    attribution,
+    stats: {
+      N: scale.item_count,
+      M: primary.M,
+      P: primary.P,
+      C: primary.C,
+      cov: primary.cov,
+      rr: primary.rr,
+      avg: primary.avg,
+      extra: primary.extra,
+      suspect: primary.suspect.length,
+      dropped: pre.dropped.length,
+      lines: totalLines,
+      valid_items: validItems,
+      drop_rate: dropRate
+    },
+    missing_items: primary.missing,
+    critical_missing: criticalMissing,
+    flags,
+    hints,
+    components,
+    suspect_pairs: primary.suspect.map(p => ({ line: p.line, candidate_item: p.item, sim: p.sim })),
+    threshold_change: scoring.threshold_change,
+    range_change: scoring.range_change,
+    option_levels: { detected: pre.option_levels, standard: scale.option_levels || 4 },
+    option_labels: {
+      detected: pre.option_set || null,
+      standard: scale.options ? scale.options.map(o => o.label) : null
+    },
+    phrase_hits: R.phraseHits(pre.rawLines),
+    evidence: primary.matched.map(p => ({ line: p.line, item: p.item, sim: p.sim, level: p.level })),
+    dropped_lines: pre.dropped.map(d => ({ line: d.line, reason: d.reason, raw: d.raw })),
+    kept_lines: pre.lines_kept.map(l => ({ line: l.line, no: l.no, raw: l.raw })),
+    truncated: pre.truncated
+  };
+}
+
+
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clip = (s, n = 96) => (s.length > n ? `${s.slice(0, n)}…` : s);
+const MAX = 8000;
+
+const KEY_STORE = 'ciyu.ai.key';
+
+/* AI 侧的全部状态都留在这里：换了文本或清空就作废旧请求，晚到的响应不会再挂上来。 */
+const ai = {
+  result: null,
+  token: 0,
+  controller: null,
+  key: '',              // 只在内存里
+  prefs: { provider: 'deepseek', base: '', model: '', remember: false }
+};
+
+function readStoredKey() {
+  try { return localStorage.getItem(KEY_STORE) || ''; } catch { return ''; }
+}
+function writeStoredKey(v) {
+  try {
+    if (v) localStorage.setItem(KEY_STORE, v);
+    else localStorage.removeItem(KEY_STORE);
+  } catch { /* 隐私模式或禁用存储时静默跳过 */ }
+}
+
+function sampleText() {
+  const phq = SCALES[0].items.slice(0, 8);
+  const opt = '完全不会 好几天 一半以上的天数 几乎每天';
+  const lines = phq.map(i => `${i.no}. ${i.text} ${opt}`);
+  lines.push('关注公众号领取完整版报告');
+  return lines.join('\n');
+}
+
+function setHint(msg, isError = false) {
+  const el = $('#hint');
+  el.textContent = msg || '';
+  el.className = `hint${isError ? ' is-error' : ''}`;
+}
+
+function updateCounter() {
+  const n = $('#src').value.length;
+  const el = $('#counter');
+  el.textContent = `${n} / ${MAX}`;
+  el.className = `counter${n > MAX ? ' over' : ''}`;
+  if (n > MAX && !$('#hint').textContent) setHint(`已超过 ${MAX} 字，可缩短后提交；只核对上限以内的内容。`, true);
+}
+
+const LEVEL_TEXT = { exact: '逐字相同', paraphrase: '措辞不同', suspect: '可疑配对' };
+
+function headHTML(b) {
+  return `
+    <div class="res-header">
+      <div class="verdict-mark" aria-hidden="true"><strong>${esc(b.verdict)}</strong><span>自动比对</span></div>
+      <div class="result-heading">
+        <p class="result-tag"><i aria-hidden="true"></i>核验结果</p>
+        <h2 class="result-title">${esc(b.verdict_text)}${b.verdict !== 'E' ? `<small>${esc(b.verdict)} 档</small>` : ''}</h2>
+      </div>
+      <dl class="verdict-metrics">
+        <div><dt>置信度</dt><dd>${esc(b.confidence)}<small>${esc(b.confidence_label)}</small></dd></div>
+        <div><dt>表述强度</dt><dd>${esc(b.wording)}</dd></div>
+      </dl>
+    </div>
+    <p class="basis"><b>比对基准</b>　${esc(b.basis)}</p>`;
+}
+
+function diffHTML(b) {
+  return `
+    <div class="diffs">
+      <p class="diffs-title">差异清单 <small>${b.items.length} 条</small></p>
+      <ul>${b.items.map(i => `<li data-k="${esc(i.kind)}">${esc(i.text)}</li>`).join('')}</ul>
+    </div>`;
+}
+
+function compsHTML(b) {
+  return `
+    <p class="note">以下按标准量表分开计数。每一份的命中情况都与各自的版本核对。</p>
+    <div class="comps" style="--verdict:var(--teal)">
+      ${b.items.map((i, n) => `
+        <div class="comp" style="--verdict:${n === 0 ? 'var(--pine)' : 'var(--b)'}">
+          <div class="comp-head">
+            <span class="comp-title">${esc(i.title)}</span>
+            <span class="comp-role">${esc(i.role)}</span>
+          </div>
+          <p class="comp-detail">${esc(i.detail)}</p>
+        </div>`).join('')}
+    </div>`;
+}
+
+function bodyHTML(blocks) {
+  return blocks.slice(1).map(b => {
+    switch (b.type) {
+      case 'basis': return '';
+      case 'sentence': return `<p class="lead">${esc(b.text)}</p>`;
+      case 'note': return `<p class="note">${esc(b.text)}</p>`;
+      case 'empty': return `<p class="lead" data-empty>${esc(b.text)}</p>`;
+      case 'critical': return `<div class="crit"><svg class="crit-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v7m0 4v.4"/></svg><div><h3>${esc(b.title)}</h3><p>${esc(b.body)}</p></div></div>`;
+      case 'warn': return `<p class="warn">${esc(b.text)}</p>`;
+      case 'diffs': return diffHTML(b);
+      case 'components': return compsHTML(b);
+      case 'tail': return `<p class="note">${esc(b.text)}</p>`;
+      default: return b.text ? `<p class="note">${esc(b.text)}</p>` : '';
+    }
+  }).join('');
+}
+
+function evidenceHTML(r) {
+  if (!r.evidence.length && !r.suspect_pairs.length) return '';
+  const row = (e, item, type) => `
+    <tr>
+      <td class="num"><label><input type="checkbox" data-show-line="${e.line}" aria-label="对照第 ${e.line} 行原文">${e.line}</label></td>
+      <td class="num">${e.sim}</td>
+      <td><span class="tag ${type}">${esc(LEVEL_TEXT[type])}</span></td>
+      <td class="num">第 ${item} 题</td>
+      <td class="raw" data-raw-line="${e.line}"><span class="detail-note">勾选此行，在本地显示原文</span></td>
+    </tr>`;
+  const rows = r.evidence.map(e => row(e, e.item, e.level)).join('');
+  const suspect = r.suspect_pairs.map(e => row(e, e.candidate_item, 'suspect')).join('');
+  const count = r.evidence.length + r.suspect_pairs.length;
+  return `
+    <details class="evidence">
+      <summary>逐题证据 <small>${count} 条 · 可对照输入</small></summary>
+      <div class="detail-content">
+        <p class="detail-note">相似度范围是 0–1，数值越高表示措辞越接近。${r.suspect_pairs.length ? '可疑配对只是最接近的候选题，不计入命中或改写。' : ''}勾选行号后在此显示原文，方便你对照。</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>查看行</th><th>相似度</th><th>文字关系</th><th>基准题号</th><th>输入的对应原文</th></tr></thead>
+            <tbody>${rows}${suspect}</tbody>
+          </table>
+        </div>
+      </div>
+    </details>`;
+}
+
+function droppedHTML(r) {
+  if (!r.dropped_lines.length) return '';
+  const groups = new Map();
+  for (const d of r.dropped_lines) {
+    const reason = REASON_TEXT[d.reason] || d.reason;
+    if (!groups.has(reason)) groups.set(reason, []);
+    groups.get(reason).push(d);
+  }
+  const groupsHTML = [...groups].map(([reason, lines]) => `
+    <li><span>${esc(reason)} · ${lines.length} 行</span><small>未作为题目比对</small>
+      <p>${lines.map(d => `第 ${d.line} 行：${esc(clip(d.raw))}`).join('<br>')}</p>
+    </li>`).join('');
+  return `
+    <details class="ignored">
+      <summary>未作为题目参比的文字 <small>${r.dropped_lines.length} 行 · 可核对</small></summary>
+      <div class="detail-content">
+        <p class="detail-note">以下内容按类别暂存，未参与指纹比对。某些评分说明仍可能用于检查分界数字。</p>
+        <ul class="drop-groups">${groupsHTML}</ul>
+      </div>
+    </details>`;
+}
+
+function statsHTML(r) {
+  const s = r.stats;
+  return `
+      <span>基础计分题<b>${s.N}</b></span>
+      <span>计入命中<b>${s.C}</b></span>
+      <span>逐字相同<b>${s.M}</b></span>
+      <span>措辞不同<b>${s.P}</b></span>
+      <span>未匹配行<b>${s.extra}</b></span>
+      <span>可疑配对<b>${s.suspect}</b></span>
+      <span>未作为题目参比<b>${s.dropped}</b></span>
+      <span>覆盖率<b>${s.cov}</b></span>`;
+}
+
+function aiHTML(r) {
+  const payload = JSON.stringify(whitelistPreview(r), null, 2);
+  const stored = readStoredKey();
+  const p = ai.prefs;
+  return `
+    <details class="ai" id="ai-card">
+      <summary>
+        <span>AI 解读 · 仅供参考</span>
+        <span class="ai-state" id="ai-state">可选 · 未生成</span>
+      </summary>
+      <div class="ai-body">
+        <p>只有你点「生成解读」才会发出请求。发出去的只有下面这份字段摘要：不含你贴的任何原文，不含题干片段，也不含行号。判定由上面的规则决定，AI 不会改动档位。</p>
+
+        <div class="ai-form">
+          <div class="ai-field">
+            <label for="ai-provider">服务商</label>
+            <select id="ai-provider">
+              ${Object.values(PROVIDERS).map(v => `<option value="${v.id}"${p.provider === v.id ? ' selected' : ''}>${esc(v.label)}${v.id === 'deepseek' ? '（api.deepseek.com）' : ''}</option>`).join('')}
+            </select>
+            <p class="ai-hint" id="ai-cors">${esc(PROVIDERS[p.provider]?.cors || '')}</p>
+          </div>
+          <div class="ai-field" data-custom hidden>
+            <label for="ai-base">端点地址</label>
+            <input id="ai-base" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-endpoint/v1" value="${esc(p.base)}">
+          </div>
+          <div class="ai-field" data-custom hidden>
+            <label for="ai-model">模型名</label>
+            <input id="ai-model" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-chat" value="${esc(p.model)}">
+          </div>
+          <div class="ai-field">
+            <label for="ai-key">API Key</label>
+            <input id="ai-key" type="password" autocomplete="off" spellcheck="false"
+              placeholder="${stored ? '本机已保存一个密钥，留空就用它' : PROVIDERS[p.provider]?.keyHint || ''}"
+              value="${esc(ai.key)}">
+            <p class="ai-hint" id="ai-key-note">${stored ? '本页内存里再填一个，会先于本机保存的那个使用。' : '默认只在当前页面内存里使用，刷新即失效。'}</p>
+          </div>
+          <div class="ai-field ai-check">
+            <label><input id="ai-remember" type="checkbox"${p.remember ? ' checked' : ''}> 记住密钥</label>
+            <p class="ai-hint">勾选后会存在本机浏览器，下次不用再填。这是纯静态页面，密钥保存在你本机，不是服务端托管；公用电脑不要勾。</p>
+          </div>
+          <div class="ai-actions">
+            <button id="ai-go" class="btn btn-primary" type="button">生成解读</button>
+            <button id="ai-cancel" class="btn btn-quiet" type="button" hidden>取消</button>
+            <button id="ai-forget" class="btn btn-quiet" type="button"${stored ? '' : ' hidden'}>清除本机密钥</button>
+          </div>
+        </div>
+
+        <p class="ai-status" id="ai-status" role="status"></p>
+        <div class="ai-out" id="ai-out" hidden></div>
+
+        <details class="payload-disclosure">
+          <summary>查看可出站字段</summary>
+          <pre class="payload">${esc(payload)}</pre>
+        </details>
+      </div>
+    </details>`;
+}
+
+function setAIState(text, tone = '') {
+  const el = $('#ai-state');
+  if (!el) return;
+  el.textContent = text;
+  el.className = `ai-state${tone ? ` is-${tone}` : ''}`;
+}
+
+function setAIStatus(text, tone = '') {
+  const el = $('#ai-status');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = `ai-status${tone ? ` is-${tone}` : ''}`;
+}
+
+function setAIButtons({ sending }) {
+  const go = $('#ai-go');
+  const cancel = $('#ai-cancel');
+  if (go) { go.disabled = sending; go.textContent = sending ? '生成中…' : '生成解读'; }
+  if (cancel) cancel.hidden = !sending;
+}
+
+function renderAIOutput(text, model) {
+  const out = $('#ai-out');
+  if (!out) return;
+  const paras = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const when = new Date().toLocaleString('zh-CN', { hour12: false });
+  out.innerHTML = `
+    <div class="ai-answer">
+      ${paras.map(s => `<p>${esc(s)}</p>`).join('')}
+    </div>
+    <p class="ai-credit">本段由 ${esc(model)} 于 ${esc(when)} 生成，仅供参考，不构成医疗建议。判定与证据由规则层给出，未参与本次生成。</p>`;
+  out.hidden = false;
+}
+
+function abortAI(reason = '已取消。') {
+  if (ai.controller) {
+    ai.controller.abort(reason);
+    ai.controller = null;
+  }
+  ai.token += 1;
+}
+
+function syncCustomFields() {
+  const sel = $('#ai-provider');
+  if (!sel) return;
+  const custom = sel.value === 'custom';
+  for (const field of (document.querySelectorAll?.('[data-custom]') || [])) {
+    field.hidden = !custom;
+  }
+  const cors = $('#ai-cors');
+  if (cors) cors.textContent = PROVIDERS[sel.value]?.cors || '';
+  const key = $('#ai-key');
+  if (key) key.placeholder = readStoredKey() ? '本机已保存一个密钥，留空就用它' : (PROVIDERS[sel.value]?.keyHint || '');
+}
+
+async function runAI() {
+  const r = ai.result;
+  if (!r) { setAIStatus('先完成一次核验，再生成解读。', 'warn'); return; }
+
+  const provider = $('#ai-provider')?.value || 'deepseek';
+  const base = $('#ai-base')?.value || '';
+  const model = $('#ai-model')?.value || '';
+  const typed = ($('#ai-key')?.value || '').trim();
+  const remember = !!$('#ai-remember')?.checked;
+  const apiKey = typed || readStoredKey();
+
+  ai.prefs = { provider, base, model, remember };
+
+  if (!apiKey) {
+    setAIStatus('还没有填写密钥，所以没有发出任何请求。上面的核验结果不受影响。', 'warn');
+    $('#ai-key')?.focus();
+    return;
+  }
+
+  if (typed && remember) writeStoredKey(typed);
+  if (typed && !remember) writeStoredKey('');
+  ai.key = typed || ai.key;
+
+  abortAI('新的请求已经开始。');
+  const myToken = ai.token;
+  const controller = new AbortController();
+  ai.controller = controller;
+
+  setAIButtons({ sending: true });
+  setAIState('请求中');
+  setAIStatus(`正在请求 ${PROVIDERS[provider]?.label || provider}…`);
+
+  try {
+    const out = await explain({
+      provider,
+      base,
+      model,
+      apiKey,
+      preview: whitelistPreview(r),
+      signal: controller.signal,
+      onProgress: (n) => {
+        if (myToken !== ai.token) return;
+        setAIStatus(`正在接收… 已收到 ${n} 字。`);
+      }
+    });
+
+    if (myToken !== ai.token) return; // 晚到的旧响应，丢掉
+    renderAIOutput(out.text, out.model);
+    setAIState('已生成 · 仅供参考', 'ok');
+    setAIStatus(`已生成 · ${out.model} · ${out.received} 字。判定未改变。`, 'ok');
+  } catch (err) {
+    if (myToken !== ai.token) return;
+    const code = err?.code || 'unknown';
+    if (code === 'aborted') {
+      setAIState('已取消');
+      setAIStatus('已取消，上面的核验结果不受影响。');
+    } else {
+      setAIState('未生成', 'warn');
+      setAIStatus(`${err?.message || '请求没有完成。'} 上面的核验结果不受影响。`, 'warn');
+    }
+  } finally {
+    if (myToken === ai.token) {
+      ai.controller = null;
+      setAIButtons({ sending: false });
+    }
+  }
+}
+
+function bindAI() {
+  const card = $('#ai-card');
+  if (!card) return;
+
+  syncCustomFields();
+
+  $('#ai-provider')?.addEventListener('change', () => {
+    ai.prefs.provider = $('#ai-provider').value;
+    syncCustomFields();
+  });
+  $('#ai-base')?.addEventListener('input', () => { ai.prefs.base = $('#ai-base').value; });
+  $('#ai-model')?.addEventListener('input', () => { ai.prefs.model = $('#ai-model').value; });
+  $('#ai-key')?.addEventListener('input', () => { ai.key = $('#ai-key').value; });
+  $('#ai-remember')?.addEventListener('change', (e) => {
+    ai.prefs.remember = !!e.target.checked;
+    const typed = ($('#ai-key')?.value || '').trim();
+    if (!e.target.checked) {
+      writeStoredKey('');
+      const forget = $('#ai-forget');
+      if (forget) forget.hidden = true;
+      setAIStatus('已关闭记住，本机保存的密钥已清除。');
+    } else if (typed) {
+      writeStoredKey(typed);
+      const forget = $('#ai-forget');
+      if (forget) forget.hidden = false;
+      setAIStatus('已记住，密钥存在本机浏览器，可随时清除。');
+    } else {
+      setAIStatus('勾选了记住，但输入框还是空的，所以没有存任何东西。', 'warn');
+    }
+  });
+  $('#ai-go')?.addEventListener('click', runAI);
+  $('#ai-cancel')?.addEventListener('click', () => {
+    abortAI('用户点了取消。');
+    ai.controller = null;
+    setAIButtons({ sending: false });
+    setAIState('已取消');
+    setAIStatus('已取消，上面的核验结果不受影响。');
+  });
+  $('#ai-forget')?.addEventListener('click', () => {
+    writeStoredKey('');
+    ai.key = '';
+    const key = $('#ai-key');
+    if (key) key.value = '';
+    const forget = $('#ai-forget');
+    if (forget) forget.hidden = true;
+    setAIStatus('本机保存的密钥已清除。');
+  });
+}
+
+function render(r) {
+  const host = $('#result');
+  if (!r) { host.innerHTML = ''; return; }
+  ai.result = r;
+  const blocks = renderBlocks(r);
+  const rawByLine = new Map(r.kept_lines.map(l => [l.line, l.raw]));
+  host.innerHTML = `
+    <article class="res" data-v="${esc(r.verdict)}">
+      ${headHTML({ ...blocks[0], basis: blocks[1].text })}
+      <div class="res-content">${bodyHTML(blocks)}</div>
+      <div class="rule-bottom">
+        <p>只核对这份材料与基准的文字差异，不代表对你个人状态的判断。<br>如果最近确实不太好，拨打 <a href="tel:12356">12356</a> 或联系身边的支持。</p>
+        <span class="line-check"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h7l3 3v9H4zM11 3v3h3M6.5 9h5M6.5 11.5h3.5"/></svg>文本核对 · 点选看证据</span>
+      </div>
+      <div class="res-details">${evidenceHTML(r)}${droppedHTML(r)}${aiHTML(r)}</div>
+      <div class="stats-bar">${statsHTML(r)}</div>
+    </article>`;
+  for (const checkbox of (host.querySelectorAll?.('input[data-show-line]') || [])) {
+    checkbox.addEventListener('change', event => {
+      const active = event.currentTarget || checkbox;
+      const line = Number(active.dataset.showLine);
+      for (const cell of host.querySelectorAll('[data-raw-line]')) {
+        if (Number(cell.dataset.rawLine) === line) cell.textContent = active.checked ? rawByLine.get(line) : '勾选此行，在本地显示原文';
+      }
+    });
+  }
+  bindAI();
+}
+
+function run() {
+  const host = $('#result');
+  const text = $('#src').value;
+  if (!text.trim()) {
+    setHint('先把题目贴进来，至少三行有题干的内容。', true);
+    abortAI('输入被清空。');
+    render(null);
+    $('#src').focus();
+    return;
+  }
+  abortAI('换了新的输入。');
+  const r = analyze(text);
+  if (text.length > MAX || r.truncated) setHint(`文本超过 ${MAX} 字，本次只核对前 ${MAX} 字，可分段查看其他部分。`, true);
+  else setHint(r.verdict === 'E' ? '未找到足够的题目，可核对后重新粘贴。' : '核验完成。先看判定，再按需展开证据。');
+  render(r);
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function init() {
+  const src = $('#src');
+  src.addEventListener('input', () => {
+    updateCounter();
+    if (src.value.length <= MAX && $('#hint').classList.contains('is-error')) setHint('');
+  });
+  $('#run').addEventListener('click', run);
+  $('#sample').addEventListener('click', () => {
+    src.value = sampleText();
+    updateCounter();
+    setHint('已填入：8 道 PHQ-9 题目和一行广告。可返回核对，或直接开始。');
+    src.focus({ preventScroll: true });
+  });
+  $('#clear').addEventListener('click', () => {
+    src.value = '';
+    updateCounter();
+    setHint('');
+    abortAI('输入被清空。');
+    ai.result = null;
+    render(null);
+    src.focus({ preventScroll: true });
+  });
+  src.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+  updateCounter();
+}
+
+init();
+
+Object.defineProperty(ns, 'OPTIONS_4', { get: () => OPTIONS_4 });
+Object.defineProperty(ns, 'OPTION_LABELS', { get: () => OPTION_LABELS });
+Object.defineProperty(ns, 'OPTIONS_WHO5', { get: () => OPTIONS_WHO5 });
+Object.defineProperty(ns, 'OPTIONS_K10', { get: () => OPTIONS_K10 });
+Object.defineProperty(ns, 'OPTIONS_K10_ALT', { get: () => OPTIONS_K10_ALT });
+Object.defineProperty(ns, 'OPTION_SETS_3', { get: () => OPTION_SETS_3 });
+Object.defineProperty(ns, 'SCALES', { get: () => SCALES });
+Object.defineProperty(ns, 'OPTION_SETS', { get: () => OPTION_SETS });
+Object.defineProperty(ns, 'THRESHOLDS', { get: () => THRESHOLDS });
+Object.defineProperty(ns, 'getScale', { get: () => getScale });
+Object.defineProperty(ns, 'toHalfWidth', { get: () => toHalfWidth });
+Object.defineProperty(ns, 'tradToSimp', { get: () => tradToSimp });
+Object.defineProperty(ns, 'textNorm', { get: () => textNorm });
+Object.defineProperty(ns, 'softClean', { get: () => softClean });
+Object.defineProperty(ns, 'stripOptions', { get: () => stripOptions });
+Object.defineProperty(ns, 'splitLeadingNumber', { get: () => splitLeadingNumber });
+Object.defineProperty(ns, 'levenshtein', { get: () => levenshtein });
+Object.defineProperty(ns, 'trigrams', { get: () => trigrams });
+Object.defineProperty(ns, 'gramSim', { get: () => gramSim });
+Object.defineProperty(ns, 'sim', { get: () => sim });
+Object.defineProperty(ns, 'levelOf', { get: () => levelOf });
+Object.defineProperty(ns, 'matchItems', { get: () => matchItems });
+Object.defineProperty(ns, 'REASON_TEXT', { get: () => REASON_TEXT });
+Object.defineProperty(ns, 'preprocess', { get: () => preprocess });
+Object.defineProperty(ns, 'VERDICT_TEXT', { get: () => VERDICT_TEXT });
+Object.defineProperty(ns, 'scanScoring', { get: () => scanScoring });
+Object.defineProperty(ns, 'detectStructure', { get: () => detectStructure });
+Object.defineProperty(ns, 'attribution', { get: () => attribution });
+Object.defineProperty(ns, 'evidenceLevel', { get: () => evidenceLevel });
+Object.defineProperty(ns, 'decide', { get: () => decide });
+Object.defineProperty(ns, 'confidenceOf', { get: () => confidenceOf });
+Object.defineProperty(ns, 'tierOf', { get: () => tierOf });
+Object.defineProperty(ns, 'wordingOf', { get: () => wordingOf });
+Object.defineProperty(ns, 'CONFIDENCE_LABEL', { get: () => CONFIDENCE_LABEL });
+Object.defineProperty(ns, 'phraseHits', { get: () => phraseHits });
+Object.defineProperty(ns, 'renderBlocks', { get: () => renderBlocks });
+Object.defineProperty(ns, 'renderText', { get: () => renderText });
+Object.defineProperty(ns, 'AI_ENABLED', { get: () => AI_ENABLED });
+Object.defineProperty(ns, 'SYSTEM_PROMPT', { get: () => SYSTEM_PROMPT });
+Object.defineProperty(ns, 'whitelistPreview', { get: () => whitelistPreview });
+Object.defineProperty(ns, 'buildAIRequest', { get: () => buildAIRequest });
+Object.defineProperty(ns, 'checkNorm', { get: () => checkNorm });
+Object.defineProperty(ns, 'checkOutput', { get: () => checkOutput });
+Object.defineProperty(ns, 'PROVIDERS', { get: () => PROVIDERS });
+Object.defineProperty(ns, 'LIMITS', { get: () => LIMITS });
+Object.defineProperty(ns, 'AIError', { get: () => AIError });
+Object.defineProperty(ns, 'sanitizeOutbound', { get: () => sanitizeOutbound });
+Object.defineProperty(ns, 'resolveEndpoint', { get: () => resolveEndpoint });
+Object.defineProperty(ns, 'buildRequest', { get: () => buildRequest });
+Object.defineProperty(ns, 'explain', { get: () => explain });
+Object.defineProperty(ns, 'analyze', { get: () => analyze });
+})();
+</script>
+</body>
+</html>

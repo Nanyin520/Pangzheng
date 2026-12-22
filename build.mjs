@@ -50,6 +50,10 @@ html = html
 
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/index.html'), html, 'utf8');
+// 同一份产物再写一份到 docs/：GitHub Pages 只能从仓库根或 /docs 发布，
+// 这样线上演示页和本地单文件永远是同一次构建的结果。
+writeFileSync(join(ROOT, 'docs/index.html'), html, 'utf8');
 
 const kb = n => `${(Buffer.byteLength(n, 'utf8') / 1024).toFixed(1)} KB`;
 console.log(`dist/index.html 已生成｜HTML ${kb(html)}｜其中 JS ${kb(bundle)}｜CSS ${kb(css)}`);
+console.log('docs/index.html 已同步（GitHub Pages 用）');
