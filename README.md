@@ -1,9 +1,12 @@
 # 旁证 · 心理测评文字核对
 
+[![tests](https://github.com/Nanyin520/pangzheng/actions/workflows/test.yml/badge.svg)](https://github.com/Nanyin520/pangzheng/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success.svg)
 ![Single file](https://img.shields.io/badge/build-single--file-123d39.svg)
 ![Network off by default](https://img.shields.io/badge/network-off%20by%20default-lightgrey.svg)
+
+**在线试用**：https://nanyin520.github.io/pangzheng/ （判定仍在你本机完成，页面不向任何服务器发送原文）
 
 把从社交平台复制来的一段「心理测试」贴进去，逐题和锁定的公开中文版量表比对：
 **哪些题对得上、哪些题没看见、哪些题被改过**。判定只由规则给出，不上传原文，也不评价你本人。

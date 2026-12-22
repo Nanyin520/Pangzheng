@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 规则层 27 条用例 + AI 层 + DOM 冒烟
+        run: npm test
+      - name: 单文件产物能正常打包
+        run: node build.mjs
+      - name: 产物与提交内容一致（忘记重新打包会在这里失败）
+        run: git diff --exit-code -- dist/index.html docs/index.html
