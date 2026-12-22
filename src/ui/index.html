@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d39">
+  <title>旁证 · 心理测评文字核对</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到核验内容</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#main" aria-label="旁证，返回核对入口">
+        <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M5 3h17l6 6v24H5zM22 3v7h6M10 17h11M10 22h11M10 27h6"/></svg>
+        <span>旁证<small>TEXT CHECK</small></span>
+      </a>
+      <span class="header-note"><i></i>心理测评文字核对</span>
+      <a class="quiet-link" href="#about">怎么看结论 <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="opening" aria-labelledby="page-heading">
+      <div class="shell opening-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> 心理测评 · 公开版核对</p>
+          <h1 id="page-heading">先看题目，<br><em>再看分数。</em></h1>
+          <p class="hero-lede">把你在社交平台看到的心理测试贴进来。<br>逐题核对，哪些对得上，哪些没看见，讲清楚。</p>
+        </div>
+        <div class="hero-notes" aria-label="我们核对的内容">
+          <span class="notes-kicker">我们从文字里找</span>
+          <ol>
+            <li><span>01</span><a href="#main">题目措辞</a><small>与对应版本逐题对照</small></li>
+            <li><span>02</span><a href="#main">条目与结构</a><small>看看有没有缺项与说明差异</small></li>
+            <li><span>03</span><a href="#main">差异证据</a><small>每一处结论都能回看原文</small></li>
+          </ol>
+          <p class="hero-promise">只核对文本，不评价你。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell workspace">
+      <section class="panel input-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <div class="section-index" aria-hidden="true">01</div>
+          <div>
+            <h2 id="input-title">粘贴测试原文</h2>
+            <p id="input-note">题干、选项、评分说明都可以贴。一次只看一份测试文字。</p>
+          </div>
+        </div>
+        <label class="sr-only" for="src">要核对的测试题目</label>
+        <textarea id="src" rows="9" spellcheck="false" aria-describedby="input-note privacy-note counter" placeholder="在这里粘贴题目……&#10;&#10;从「1. 做事时提不起劲……」这样的第一题开始。"></textarea>
+        <div class="input-actions">
+          <button id="run" class="btn btn-primary" type="button">开始核验 <span aria-hidden="true">↗</span></button>
+          <button id="sample" class="btn btn-secondary" type="button">填入示例</button>
+          <button id="clear" class="btn btn-quiet" type="button">清空</button>
+          <span id="counter" class="counter" aria-live="polite">0 / 8000</span>
+        </div>
+        <div class="input-foot">
+          <p id="hint" class="hint" role="status"></p>
+          <p id="privacy-note" class="privacy">当前页面内存中核对，不保存原文<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M7 9V6a3 3 0 016 0v3M10 12v3"/></svg></p>
+        </div>
+      </section>
+
+      <section id="result" class="result-area" aria-label="核验结果" aria-live="polite" tabindex="-1"></section>
+
+      <aside id="about" class="guide" aria-labelledby="about-title">
+        <div class="guide-intro">
+          <p class="eyebrow"><span aria-hidden="true"></span> 读懂这份结果</p>
+          <h2 id="about-title">文字里看得到的，<br>和它不能说明的。</h2>
+          <p>核对以已出版的量表版本为基准。同一份测试的不同译本、不同修订版，题目和分界说明也可能不同。</p>
+          <details class="guide-details">
+            <summary>查看核对流程与版本</summary>
+            <ol class="method">
+              <li><b>锁定版本。</b>只对公开中文版负责。结果上会标明量表、版本和来源。</li>
+              <li><b>逐题比对。</b>比较文字接近程度，不用模型代判。改动太大就不计入命中。</li>
+              <li><b>检查结构。</b>对能识别的项目核对条目、选项、总分说明和量表混合。</li>
+              <li><b>保留证据。</b>本页列出行号与对应题号，方便回到原文核对。</li>
+            </ol>
+            <p>当前底本：PHQ-9 / GAD-7 / WHO-5 / K10 中文版 v1.0。字符相似度不等同于题目意思相同；判定只由规则给出，AI 解读可选，需自填密钥且点了才发。</p>
+          </details>
+        </div>
+        <div class="guide-boundary">
+          <p class="boundary-label">核对边界</p>
+          <p class="boundary-statement">这段测验的文字<br>不是你本人的诊断。</p>
+          <ul><li>不判断你是否有心理问题</li><li>不判断机构是否可信</li><li>不提供药物、疗程或治疗建议</li></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div><a class="brand footer-brand" href="#main"><svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M5 3h17l6 6v24H5zM22 3v7h6M10 17h11M10 22h11M10 27h6"/></svg><span>旁证</span></a><small>把文字说清楚。</small></div>
+      <p>如果最近不太好，可拨打 <a href="tel:12356">12356</a>（全国心理援助热线）</p>
+      <p class="fine">不构成诊断 · 不替代专业评估 · 不提供持续情感互动</p>
+    </div>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

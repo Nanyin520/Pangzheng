@@ -1,0 +1,14 @@
+# 依赖与运行产物
+node_modules/
+*.log
+
+# 本机与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 本地私有数据：不要提交自己填过的量表/台账/密钥
+*.local.*
+.env
+.env.*
