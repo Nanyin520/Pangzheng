@@ -4,7 +4,7 @@
 //  · 出站字段逐项做类型/枚举/范围校验，未知字段直接丢弃。
 //  · 流式只负责传输：先在本地攒完，通过内容检查后才整段展示，不先上屏再删。
 //  · 错误信息里不出现密钥，也不出现用户原文。
-import { SYSTEM_PROMPT, checkOutput } from './aiPayload.js';
+import { SYSTEM_PROMPT, systemPrompt, checkOutput } from './aiPayload.js';
 
 export const PROVIDERS = {
   deepseek: {
@@ -158,7 +158,7 @@ export function resolveEndpoint({ provider, base }) {
   return `${raw}/chat/completions`;
 }
 
-export function buildRequest({ provider, base, model, apiKey, preview, stream = true }) {
+export function buildRequest({ provider, base, model, apiKey, preview, lang = 'zh', stream = true }) {
   if (!apiKey || !apiKey.trim()) throw new AIError('no_key', '还没有填写密钥。');
   const url = resolveEndpoint({ provider, base });
   const clean = sanitizeOutbound(preview);
@@ -170,7 +170,7 @@ export function buildRequest({ provider, base, model, apiKey, preview, stream = 
     max_tokens: 700,
     stream,
     messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'system', content: systemPrompt(lang) },
       { role: 'user', content: JSON.stringify(clean.value) }
     ]
   };
@@ -225,14 +225,14 @@ function collectDelta(json) {
  */
 export async function explain(options) {
   const {
-    provider, base, model, apiKey, preview,
+    provider, base, model, apiKey, preview, lang = 'zh',
     onProgress = () => {},
     signal,
     fetchImpl = globalThis.fetch
   } = options;
 
   if (typeof fetchImpl !== 'function') throw new AIError('network', '这个环境没有可用的网络请求能力。');
-  const req = buildRequest({ provider, base, model, apiKey, preview });
+  const req = buildRequest({ provider, base, model, apiKey, preview, lang });
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(new AIError('timeout', '等待超时，已停止。')), LIMITS.timeoutMs);

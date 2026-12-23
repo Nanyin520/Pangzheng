@@ -46,6 +46,16 @@ button { appearance: none; }
 .header-note i { display: block; width: 5px; height: 5px; background: var(--lime); border-radius: 50%; }
 .quiet-link { margin-left: auto; color: #e9f0e6; display: inline-flex; align-items: center; gap: 28px; font-size: 13px; text-underline-offset: 6px; text-decoration-color: #93aaa0; }
 .quiet-link span { font-size: 16px; line-height: 1; text-decoration: none; }
+/* 语言开关：做成页头里的一枚小印章，不抢主标；中文界面显示 EN，英文界面显示「中文」 */
+.header-tools { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+.header-tools .quiet-link { margin-left: 0; }
+.lang-btn {
+  appearance: none; cursor: pointer; font: 600 11px/1 var(--sans); letter-spacing: .14em;
+  color: #e9f0e6; background: transparent; border: 1px solid #4d6f62; border-radius: 2px;
+  padding: 7px 10px 6px; min-width: 44px; transition: border-color .18s, color .18s, background .18s;
+}
+.lang-btn:hover { border-color: var(--lime); color: #fff; }
+.lang-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 .masthead :focus-visible { outline-color: var(--lime); }
 
 .opening { color: #f4f7eb; background: var(--pine); position: relative; overflow: hidden; }
@@ -53,7 +63,7 @@ button { appearance: none; }
 .opening::after { content: ""; position: absolute; width: 228px; height: 228px; border: 1px solid #43695b; border-radius: 50%; right: 10vw; top: 67px; pointer-events: none; }
 .opening-grid { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 70px; padding-block: 51px 52px; position: relative; z-index: 1; }
 .eyebrow { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: .13em; }
-.eyebrow > span { display: inline-block; width: 18px; height: 1px; background: currentColor; opacity: .8; }
+.eyebrow > span:first-child { display: inline-block; width: 18px; height: 1px; background: currentColor; opacity: .8; flex: none; }
 .opening .eyebrow { color: var(--lime); }
 h1 { margin: 15px 0 0; font: 500 clamp(42px, 4.5vw, 62px)/1.24 var(--serif); letter-spacing: .02em; }
 h1 em { font-style: normal; color: var(--lime); }
@@ -261,6 +271,7 @@ pre.payload { margin: 9px 0 0; padding: 13px 15px; max-height: 230px; overflow: 
   .shell { width: min(1120px, calc(100% - 44px)); }
   .masthead-inner { gap: 20px; height: 72px; }
   .header-note { display: none; }
+  .header-tools { gap: 14px; }
   .quiet-link { gap: 13px; }
   .opening-grid { grid-template-columns: 1fr; gap: 27px; padding-block: 37px 35px; }
   .opening::before { right: 3vw; font-size: 228px; top: -41px; }

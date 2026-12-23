@@ -1,9 +1,9 @@
 {
   "name": "xinli-yanzhen",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
-  "description": "心理测评验真：文本指纹比对 + 可举证差异清单（规则层）",
+  "description": "心理测评验真：文本指纹比对 + 可举证差异清单（规则层），界面中英双语",
   "scripts": {
     "test": "node tests/run-tests.mjs && node tests/ai-client.mjs && node tests/dom-smoke.mjs",
     "build": "node build.mjs",

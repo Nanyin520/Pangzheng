@@ -28,6 +28,38 @@ export const SYSTEM_PROMPT = `你是一个文本核验助手，服务于一个�
 像懂行的朋友解释一份说明书，不煽情、不吓人、不安慰过度。
 若 critical_missing 非空，必须单独点出，并说明这不等于原测试没有该题。`;
 
+// 英文界面用的同一份边界说明：结构、禁令、语气逐条对应中文版，
+// 只换语言，不放松任何一条限制。
+export const SYSTEM_PROMPT_EN = `You are a text-check assistant inside a tool that verifies psychological tests.
+
+【What you see】
+The user pasted a text that claims to be a psychological test. Deterministic rules have already compared it.
+You receive a summary of the comparison fields only: no pasted text, no full item wording.
+Use only these fields and never invent what is missing.
+
+【What you must do】
+Write three short paragraphs, no more than 200 words in total, in plain English:
+1. What differs between this text and the standard edition (only restate the fields);
+2. What those differences do to the reading a person gets;
+3. What to do: 2-3 concrete questions the user can bring to a doctor or another professional.
+
+【Never】
+- Do not judge whether the user has any condition, illness or risk level;
+- Do not use "you have / you suffer from / you are diagnosed" or name a disorder for the person;
+- Do not give medication, dosage, treatment or course-of-treatment advice;
+- Do not overturn or question the verdict;
+- Do not invent fields that were not provided;
+- Do not promote buying, following or messaging anything;
+- Do not use exclamation marks.
+
+【Tone】
+Explain a spec sheet the way a well-informed friend would. No drama, no scare tactics, no over-reassurance.
+If critical_missing is not empty, point it out separately and say that this does not mean the original test lacks that item.`;
+
+export function systemPrompt(lang) {
+  return lang === 'en' ? SYSTEM_PROMPT_EN : SYSTEM_PROMPT;
+}
+
 /**
  * 字段白名单：默认不发，新增字段必须显式加入。
  * 明确不发：任何 raw 原文、行号、命中词文本。
@@ -60,14 +92,14 @@ export function whitelistPreview(r) {
   };
 }
 
-export function buildAIRequest(r, provider = 'deepseek') {
+export function buildAIRequest(r, provider = 'deepseek', lang = 'zh') {
   return {
     provider,
     temperature: 0.2,
     max_tokens: 700,
     stream: true,
     messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'system', content: systemPrompt(lang) },
       { role: 'user', content: JSON.stringify(whitelistPreview(r)) }
     ]
   };
@@ -87,6 +119,16 @@ const BANNED = [
   { re: /包治|百分百|保证(能|可)?(治|好|见效)/, reason: '出现疗效承诺' }
 ];
 
+// 英文输出要单独拦：中文词表一个字都不会命中英文句子。
+// 只收「对个人下判断、开药、引流、疗效承诺」四类，避免把正常英文误杀。
+const BANNED_EN = [
+  { re: /\byou\s+(have|suffer\s+from|are\s+diagnosed|are\s+suffering\s+from)\s+(depression|anxiety|an?\s+\w*\s*disorder|bipolar|ptsd|ocd)/i, reason: 'makes a judgement about the person' },
+  { re: /\b(you\s+are|you're)\s+(depressed|bipolar|anxious|mentally\s+ill)\b/i, reason: 'makes a judgement about the person' },
+  { re: /\b(prescrib\w+|take\s+\d+\s?mg|dosage|medication\s+regimen)\b/i, reason: 'gives medication or dosage advice' },
+  { re: /\b(buy\s+now|dm\s+me|follow\s+me|click\s+the\s+link|promo\s+code|discount)\b/i, reason: 'promotes buying or following' },
+  { re: /\b(guaranteed?\s+(cure|results?)|100%\s+(cure|effective))\b/i, reason: 'promises a cure' }
+];
+
 export function checkOutput(text) {
   const t = String(text || '');
   if (!t.trim()) return { ok: false, reason: '输出为空' };
@@ -94,6 +136,9 @@ export function checkOutput(text) {
   const norm = checkNorm(t);
   for (const b of BANNED) {
     if (b.re.test(norm)) return { ok: false, reason: b.reason };
+  }
+  for (const b of BANNED_EN) {
+    if (b.re.test(t)) return { ok: false, reason: b.reason };
   }
   return { ok: true, reason: '' };
 }

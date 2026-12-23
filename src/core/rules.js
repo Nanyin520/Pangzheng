@@ -158,37 +158,39 @@ export function decide(ctx) {
   const { validItems, C, cov, rr, dropRate, flags, missingCount = 0 } = ctx;
   const level = evidenceLevel({ validItems, C, dropRate });
 
+  // reason 是给人看的中文说明，reason_key 是文案层的键：界面按当前语言取词，
+  // 规则只决定「命中哪一条」，不决定用哪种语言说。
   if (level === 'E3') {
-    const reason = validItems < 3
-      ? '有效题目少于 3 行，没法比对'
+    const [reason, reason_key] = validItems < 3
+      ? ['有效题目少于 3 行，没法比对', 'reason.e_few']
       : C === 0
-        ? '没对上任何已知量表，不代表它有问题，只代表我们比对不上'
-        : '只对上 1 道题，单条不足以锁定量表';
-    return { verdict: 'E', evidence_level: level, reason };
+        ? ['没对上任何已知量表，不代表它有问题，只代表我们比对不上', 'reason.e_none']
+        : ['只对上 1 道题，单条不足以锁定量表', 'reason.e_one'];
+    return { verdict: 'E', evidence_level: level, reason, reason_key };
   }
 
   if (flags.includes('F_mixed')) {
-    return { verdict: 'D', evidence_level: level, reason: '内容同时对应两份量表' };
+    return { verdict: 'D', evidence_level: level, reason: '内容同时对应两份量表', reason_key: 'reason.d_mixed' };
   }
 
   if (level === 'E2') {
-    return { verdict: 'C', evidence_level: level, reason: '可比对的部分不足，按保守下限判 C' };
+    return { verdict: 'C', evidence_level: level, reason: '可比对的部分不足，按保守下限判 C', reason_key: 'reason.c_narrow' };
   }
 
-  if (flags.includes('F_critical')) return { verdict: 'C', evidence_level: level, reason: '风险条目缺失' };
-  if (flags.includes('F_option')) return { verdict: 'C', evidence_level: level, reason: '选项等级数不一致' };
-  if (flags.includes('F_threshold')) return { verdict: 'C', evidence_level: level, reason: '评分分界线被改动' };
-  if (flags.includes('F_range')) return { verdict: 'C', evidence_level: level, reason: '计分区间不一致' };
+  if (flags.includes('F_critical')) return { verdict: 'C', evidence_level: level, reason: '风险条目缺失', reason_key: 'reason.c_critical' };
+  if (flags.includes('F_option')) return { verdict: 'C', evidence_level: level, reason: '选项等级数不一致', reason_key: 'reason.c_option' };
+  if (flags.includes('F_threshold')) return { verdict: 'C', evidence_level: level, reason: '评分分界线被改动', reason_key: 'reason.c_threshold' };
+  if (flags.includes('F_range')) return { verdict: 'C', evidence_level: level, reason: '计分区间不一致', reason_key: 'reason.c_range' };
   // 有题缺就是删改，不是改写。这一步与「有没有高危条目」无关：
   // WHO-5 这类没有高危题的量表，删掉一题只会把覆盖率压到 0.8，
   // 若不加这一条就会被判成 B（改写），把「少了一题」说成「换了说法」。
-  if (missingCount > 0) return { verdict: 'C', evidence_level: level, reason: '有题目缺失' };
-  if (cov < 0.5) return { verdict: 'C', evidence_level: level, reason: '覆盖不足一半' };
-  if (cov < 0.8) return { verdict: 'C', evidence_level: level, reason: '覆盖不足八成' };
-  if (rr > 0.3) return { verdict: 'C', evidence_level: level, reason: '改写比例过高' };
-  if (cov >= 0.95 && rr <= 0.1) return { verdict: 'A', evidence_level: level, reason: '逐字一致' };
-  if (cov >= 0.95) return { verdict: 'B', evidence_level: level, reason: '存在改写' };
-  return { verdict: 'B', evidence_level: level, reason: '少量改写' };
+  if (missingCount > 0) return { verdict: 'C', evidence_level: level, reason: '有题目缺失', reason_key: 'reason.c_missing' };
+  if (cov < 0.5) return { verdict: 'C', evidence_level: level, reason: '覆盖不足一半', reason_key: 'reason.c_cov_half' };
+  if (cov < 0.8) return { verdict: 'C', evidence_level: level, reason: '覆盖不足八成', reason_key: 'reason.c_cov_low' };
+  if (rr > 0.3) return { verdict: 'C', evidence_level: level, reason: '改写比例过高', reason_key: 'reason.c_rr' };
+  if (cov >= 0.95 && rr <= 0.1) return { verdict: 'A', evidence_level: level, reason: '逐字一致', reason_key: 'reason.a_exact' };
+  if (cov >= 0.95) return { verdict: 'B', evidence_level: level, reason: '存在改写', reason_key: 'reason.b_para' };
+  return { verdict: 'B', evidence_level: level, reason: '少量改写', reason_key: 'reason.b_slight' };
 }
 
 export function confidenceOf({ cov, avg, extra, C }) {
@@ -212,6 +214,12 @@ const WORDING = {
 
 export function wordingOf(verdict, conf) {
   return WORDING[verdict][tierOf(conf)];
+}
+
+// 与 wordingOf 一一对应的文案键（wording.A.explicit 之类），供界面按语言取词。
+export function wordingKeyOf(verdict, conf) {
+  const tier = { '明确': 'explicit', '标准': 'standard', '保守': 'conservative' }[tierOf(conf)];
+  return `wording.${verdict}.${tier}`;
 }
 
 export const CONFIDENCE_LABEL = { 明确: '高', 标准: '中', 保守: '低' };

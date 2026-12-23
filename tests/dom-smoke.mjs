@@ -19,6 +19,8 @@ function makeNode(id) {
       if (!listeners.has(key)) listeners.set(key, []);
       listeners.get(key).push(fn);
     },
+    setAttribute(name, value) { node.attrs = { ...(node.attrs || {}), [name]: String(value) }; },
+    getAttribute(name) { return (node.attrs || {})[name]; },
     focus() {},
     scrollIntoView() {}
   };
@@ -152,6 +154,22 @@ const dHtml = result.innerHTML;
 ok(dHtml.includes('data-v="D"'), '混合输入应判 D 档');
 ok(dHtml.includes('PHQ-9') && dHtml.includes('GAD-7'), 'D 档应分列两份量表');
 ok(dHtml.includes('混在一起算总分没有意义'), 'D 档应提示不可合计');
+
+// 6. 切到英文：只换界面语言，档位、数值、证据都不动
+ok(get('lang').textContent === 'EN', '中文界面下语言按钮应显示 EN', get('lang').textContent);
+fire('lang', 'click');
+const enHtml = result.innerHTML;
+ok(get('lang').textContent === '中文', '英文界面下语言按钮应显示中文', get('lang').textContent);
+ok(get('lang').getAttribute('aria-label') === 'Switch language', '语言按钮应带英文 aria-label', get('lang').getAttribute('aria-label'));
+ok(enHtml.includes('data-v="D"'), '切语言不得改变档位');
+ok(enHtml.includes('means nothing'), '英文界面应换成英文文案', enHtml.slice(0, 60));
+ok(!enHtml.includes('混在一起算总分'), '英文界面不得残留中文文案');
+ok(enHtml.includes('Chinese edition'), '英文界面应说明比对的是中文版');
+ok(!/[!！]/.test(enHtml.replace(/<[^>]+>/g, '')), '英文页面文案不得出现感叹号');
+
+// 7. 切回中文：恢复原样
+fire('lang', 'click');
+ok(result.innerHTML.includes('混在一起算总分没有意义'), '切回中文应恢复中文文案');
 
 console.log(fail === 0 ? '\nDOM 冒烟：全部通过' : `\nDOM 冒烟：${fail} 条失败`);
 process.exitCode = fail ? 1 : 0;

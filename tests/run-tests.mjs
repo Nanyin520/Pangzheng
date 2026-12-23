@@ -5,6 +5,7 @@ import { renderText } from '../src/core/result.js';
 import { whitelistPreview, checkOutput, buildAIRequest } from '../src/core/aiPayload.js';
 import { scanScoring } from '../src/core/rules.js';
 import { SCALES } from '../src/data/scales.js';
+import { t, allKeys } from '../src/core/i18n.js';
 import { FIXTURES } from './fixtures.js';
 
 const EPS = 0.006;
@@ -83,6 +84,32 @@ const rows = [];
   const noBands = scanScoring([L(1, '5 分以上为轻度，10 分以上为中度')], phq);
   ok(noBands.threshold_change === null, '扫描：不支持的「以上」句式不猜（已知盲区，见 docs/05）',
     JSON.stringify(noBands));
+}
+
+// ---- 文案层：中英两列都要齐，英文里不许夹中文，判定不随语言变化 ----
+{
+  const CJK = /[\u4e00-\u9fa5]/;
+  const keys = allKeys();
+  let missing = 0;
+  let mixed = 0;
+  for (const key of keys) {
+    const zh = t('zh', key);
+    const en = t('en', key);
+    if (zh === key || en === key) { missing += 1; failures.push(`文案缺键 ${key}`); }
+    if (CJK.test(en)) { mixed += 1; failures.push(`英文文案夹了中文 ${key} — ${en}`); }
+  }
+  ok(missing === 0, '文案层：每条都要有中英两列', `${missing} 条缺`);
+  ok(mixed === 0, '文案层：英文列不得夹中文', `${mixed} 条夹了`);
+
+  // 语言只换说法：同一份输入，档位、置信度、统计必须完全一致
+  const fx = FIXTURES.find(f => f.id === 'T01');
+  const r = analyze(fx.input);
+  const zhText = renderText(r, 'zh');
+  const enText = renderText(r, 'en');
+  ok(enText.startsWith('Verdict '), '英文结果头部', enText.split('\n')[0]);
+  ok(!zhText.startsWith('Verdict'), '中文结果头部不得变英文', zhText.split('\n')[0]);
+  ok(enText.includes(fx.expect.verdict) && zhText.includes(fx.expect.verdict), '两语言档位一致', '');
+  ok(!enText.includes('判定'), '英文结果不得残留中文标签', '');
 }
 
 for (const fx of FIXTURES) {

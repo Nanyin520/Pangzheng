@@ -77,11 +77,13 @@ export function analyze(text, opts = {}) {
     verdict: decision.verdict,
     verdict_text: R.VERDICT_TEXT[decision.verdict],
     verdict_reason: decision.reason,
+    verdict_reason_key: decision.reason_key,
     evidence_level: decision.evidence_level,
     confidence,
     confidence_tier: tier,
     confidence_label: R.CONFIDENCE_LABEL[tier],
     wording,
+    wording_key: R.wordingKeyOf(decision.verdict, confidence),
     attribution,
     stats: {
       N: scale.item_count,

@@ -15,12 +15,17 @@
 
 ## 一、界面
 
-| 贴入原文 | 核对结果 |
-| --- | --- |
-| ![首页](docs/screenshots/01-home.png) | ![结果](docs/screenshots/02-result.png) |
+| 贴入原文 | 核对结果 | 英文界面 |
+| --- | --- | --- |
+| ![首页](docs/screenshots/01-home.png) | ![结果](docs/screenshots/02-result.png) | ![英文](docs/screenshots/03-en.png) |
 
-左图是入口：一次只贴一份测试文字。右图是结果：档位、置信度、比对基准、最要紧的一条、逐题证据都在同一页。
+左图是入口：一次只贴一份测试文字。中图是结果：档位、置信度、比对基准、最要紧的一条、逐题证据都在同一页。
 截图里的例子是「PHQ-9 删掉第 9 题 + 末尾挂一行公众号广告」，判 C 档，并指出第 9 题不在这段文字里。
+右图是同一份结果的英文界面：页头右上角一键切换，**只换界面语言，不换判定与数值**。
+
+界面支持中文 / English 两套。会翻的是：页面结构、判定档位、差异清单、证据表头、AI 卡的说明与失败提示。
+不会翻的是：你贴进来的原文、量表条目与选项、引用的中文版来源——核对的对象本来就是中文文本，翻掉就没法逐题对。
+界面语言的选择记在本机浏览器里，下次打开沿用；原文与密钥都不受影响。
 
 ## 二、解决的问题
 
@@ -42,7 +47,7 @@
 ```powershell
 # 1) 直接用：下载 dist/index.html，双击用浏览器打开
 # 2) 改代码后重新打包（Node 22+）
-npm test          # 规则层 27 条用例 + AI 层 + DOM 冒烟
+npm test          # 规则层 27 条用例 + 文案层 + AI 层 + DOM 冒烟
 node build.mjs    # 生成 dist/index.html（单文件，双击可用）
 node serve.mjs    # 开发调试：http://localhost:8080/ui/index.html
 ```
@@ -123,7 +128,10 @@ and it does not tell you anything about your mental state. It only shows the tex
 
 ## 2. Screens
 
-See the two screenshots above: paste box on the left, verdict page on the right (verdict tier, confidence, the exact edition compared against, the single item that matters most, and per-item evidence).
+See the screenshots above: paste box on the left, verdict page in the middle (verdict tier, confidence, the exact edition compared against, the single item that matters most, and per-item evidence), and the same verdict in the English UI on the right.
+
+The interface ships in Chinese and English — one button in the header, remembered locally. **Only the interface switches; the verdict, the numbers and the evidence do not.**
+Interface copy is translated. The pasted text, the scale items and their options, and the cited Chinese editions stay in Chinese, because the whole comparison is about Chinese wording.
 
 ## 3. Why it exists
 
@@ -137,7 +145,7 @@ No install, no network, no backend.
 
 ```powershell
 # use it: open dist/index.html in a browser
-npm test          # 27 rule cases + AI layer + DOM smoke
+npm test          # 27 rule cases + copy layer + AI layer + DOM smoke
 node build.mjs    # rebuild the single-file dist/index.html
 node serve.mjs    # dev server at http://localhost:8080/ui/index.html
 ```

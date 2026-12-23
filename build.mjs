@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const ORDER = [
   'src/data/scales.js',
+  'src/core/i18n.js',
   'src/core/text.js',
   'src/core/similarity.js',
   'src/core/preprocess.js',

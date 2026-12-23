@@ -3,7 +3,7 @@ import { renderBlocks } from '../core/result.js';
 import { whitelistPreview } from '../core/aiPayload.js';
 import { PROVIDERS, explain } from '../core/aiClient.js';
 import { SCALES } from '../data/scales.js';
-import { REASON_TEXT } from '../core/preprocess.js';
+import { t, tn, LANGS, HTML_LANG } from '../core/i18n.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,6 +11,17 @@ const clip = (s, n = 96) => (s.length > n ? `${s.slice(0, n)}…` : s);
 const MAX = 8000;
 
 const KEY_STORE = 'ciyu.ai.key';
+const LANG_STORE = 'pangzheng.lang';
+
+// 当前界面语言。中文是默认：比对的对象是中文原文，英文只换界面，不换材料。
+let lang = (() => {
+  try {
+    const v = localStorage.getItem(LANG_STORE);
+    return LANGS.includes(v) ? v : 'zh';
+  } catch { return 'zh'; }
+})();
+
+const L = (key, params) => t(lang, key, params);
 
 /* AI 侧的全部状态都留在这里：换了文本或清空就作废旧请求，晚到的响应不会再挂上来。 */
 const ai = {
@@ -30,6 +41,9 @@ function writeStoredKey(v) {
     else localStorage.removeItem(KEY_STORE);
   } catch { /* 隐私模式或禁用存储时静默跳过 */ }
 }
+function writeLang(v) {
+  try { localStorage.setItem(LANG_STORE, v); } catch { /* 同上 */ }
+}
 
 function sampleText() {
   const phq = SCALES[0].items.slice(0, 8);
@@ -39,10 +53,18 @@ function sampleText() {
   return lines.join('\n');
 }
 
-function setHint(msg, isError = false) {
+// 提示语只存「键 + 参数」，不存翻好的句子：切语言时整句重画，不会半中半英。
+let hintState = null;
+
+function paintHint() {
   const el = $('#hint');
-  el.textContent = msg || '';
-  el.className = `hint${isError ? ' is-error' : ''}`;
+  el.textContent = hintState ? L(hintState.key, hintState.params) : '';
+  el.className = `hint${hintState && hintState.error ? ' is-error' : ''}`;
+}
+
+function setHint(key, params, isError = false) {
+  hintState = key ? { key, params, error: isError } : null;
+  paintHint();
 }
 
 function updateCounter() {
@@ -50,38 +72,43 @@ function updateCounter() {
   const el = $('#counter');
   el.textContent = `${n} / ${MAX}`;
   el.className = `counter${n > MAX ? ' over' : ''}`;
-  if (n > MAX && !$('#hint').textContent) setHint(`已超过 ${MAX} 字，可缩短后提交；只核对上限以内的内容。`, true);
+  if (n > MAX && !$('#hint').textContent) setHint('hint.over', { max: MAX }, true);
 }
 
-const LEVEL_TEXT = { exact: '逐字相同', paraphrase: '措辞不同', suspect: '可疑配对' };
+// 服务商的跨域说明与密钥格式提示按语言取词，品牌名与端点地址本身不翻译。
+function providerNote(id, field) {
+  if (field === 'cors') return L(id === 'custom' ? 'ai.cors.custom' : 'ai.cors.ok');
+  if (field === 'keyHint') return id === 'custom' ? L('ai.keyhint.custom') : (PROVIDERS[id]?.keyHint || '');
+  return '';
+}
 
 function headHTML(b) {
   return `
     <div class="res-header">
-      <div class="verdict-mark" aria-hidden="true"><strong>${esc(b.verdict)}</strong><span>自动比对</span></div>
+      <div class="verdict-mark" aria-hidden="true"><strong>${esc(b.verdict)}</strong><span>${L('result.mark')}</span></div>
       <div class="result-heading">
-        <p class="result-tag"><i aria-hidden="true"></i>核验结果</p>
-        <h2 class="result-title">${esc(b.verdict_text)}${b.verdict !== 'E' ? `<small>${esc(b.verdict)} 档</small>` : ''}</h2>
+        <p class="result-tag"><i aria-hidden="true"></i>${L('result.tag')}</p>
+        <h2 class="result-title">${esc(b.verdict_text)}${b.verdict !== 'E' ? `<small>${L('result.tier', { v: b.verdict })}</small>` : ''}</h2>
       </div>
       <dl class="verdict-metrics">
-        <div><dt>置信度</dt><dd>${esc(b.confidence)}<small>${esc(b.confidence_label)}</small></dd></div>
-        <div><dt>表述强度</dt><dd>${esc(b.wording)}</dd></div>
+        <div><dt>${L('metric.conf')}</dt><dd>${esc(b.confidence)}<small>${esc(b.confidence_label)}</small></dd></div>
+        <div><dt>${L('metric.wording')}</dt><dd>${esc(b.wording)}</dd></div>
       </dl>
     </div>
-    <p class="basis"><b>比对基准</b>　${esc(b.basis)}</p>`;
+    <p class="basis"><b>${L('basis.label')}</b>　${esc(b.basis)}</p>`;
 }
 
 function diffHTML(b) {
   return `
     <div class="diffs">
-      <p class="diffs-title">差异清单 <small>${b.items.length} 条</small></p>
+      <p class="diffs-title">${L('diffs.title')} <small>${L('diffs.count', { n: b.items.length })}</small></p>
       <ul>${b.items.map(i => `<li data-k="${esc(i.kind)}">${esc(i.text)}</li>`).join('')}</ul>
     </div>`;
 }
 
 function compsHTML(b) {
   return `
-    <p class="note">以下按标准量表分开计数。每一份的命中情况都与各自的版本核对。</p>
+    <p class="note">${L('comps.note')}</p>
     <div class="comps" style="--verdict:var(--teal)">
       ${b.items.map((i, n) => `
         <div class="comp" style="--verdict:${n === 0 ? 'var(--pine)' : 'var(--b)'}">
@@ -115,23 +142,23 @@ function evidenceHTML(r) {
   if (!r.evidence.length && !r.suspect_pairs.length) return '';
   const row = (e, item, type) => `
     <tr>
-      <td class="num"><label><input type="checkbox" data-show-line="${e.line}" aria-label="对照第 ${e.line} 行原文">${e.line}</label></td>
+      <td class="num"><label><input type="checkbox" data-show-line="${e.line}" aria-label="${esc(L('ev.aria', { line: e.line }))}">${e.line}</label></td>
       <td class="num">${e.sim}</td>
-      <td><span class="tag ${type}">${esc(LEVEL_TEXT[type])}</span></td>
-      <td class="num">第 ${item} 题</td>
-      <td class="raw" data-raw-line="${e.line}"><span class="detail-note">勾选此行，在本地显示原文</span></td>
+      <td><span class="tag ${type}">${esc(L('level.' + type))}</span></td>
+      <td class="num">${esc(L('ev.item', { n: item }))}</td>
+      <td class="raw" data-raw-line="${e.line}"><span class="detail-note">${esc(L('ev.raw.placeholder'))}</span></td>
     </tr>`;
   const rows = r.evidence.map(e => row(e, e.item, e.level)).join('');
   const suspect = r.suspect_pairs.map(e => row(e, e.candidate_item, 'suspect')).join('');
   const count = r.evidence.length + r.suspect_pairs.length;
   return `
     <details class="evidence">
-      <summary>逐题证据 <small>${count} 条 · 可对照输入</small></summary>
+      <summary>${tn(lang, 'ev.summary', count)}</summary>
       <div class="detail-content">
-        <p class="detail-note">相似度范围是 0–1，数值越高表示措辞越接近。${r.suspect_pairs.length ? '可疑配对只是最接近的候选题，不计入命中或改写。' : ''}勾选行号后在此显示原文，方便你对照。</p>
+        <p class="detail-note">${esc(L(r.suspect_pairs.length ? 'ev.note.suspect' : 'ev.note'))}</p>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>查看行</th><th>相似度</th><th>文字关系</th><th>基准题号</th><th>输入的对应原文</th></tr></thead>
+            <thead><tr><th>${L('ev.th.view')}</th><th>${L('ev.th.sim')}</th><th>${L('ev.th.level')}</th><th>${L('ev.th.item')}</th><th>${L('ev.th.raw')}</th></tr></thead>
             <tbody>${rows}${suspect}</tbody>
           </table>
         </div>
@@ -143,19 +170,19 @@ function droppedHTML(r) {
   if (!r.dropped_lines.length) return '';
   const groups = new Map();
   for (const d of r.dropped_lines) {
-    const reason = REASON_TEXT[d.reason] || d.reason;
+    const reason = L('reason.' + d.reason);
     if (!groups.has(reason)) groups.set(reason, []);
     groups.get(reason).push(d);
   }
   const groupsHTML = [...groups].map(([reason, lines]) => `
-    <li><span>${esc(reason)} · ${lines.length} 行</span><small>未作为题目比对</small>
-      <p>${lines.map(d => `第 ${d.line} 行：${esc(clip(d.raw))}`).join('<br>')}</p>
+    <li><span>${esc(tn(lang, 'drop.group', lines.length, { reason }))}</span><small>${L('drop.role')}</small>
+      <p>${lines.map(d => esc(L('drop.line', { line: d.line, text: clip(d.raw) }))).join('<br>')}</p>
     </li>`).join('');
   return `
     <details class="ignored">
-      <summary>未作为题目参比的文字 <small>${r.dropped_lines.length} 行 · 可核对</small></summary>
+      <summary>${tn(lang, 'drop.summary', r.dropped_lines.length)}</summary>
       <div class="detail-content">
-        <p class="detail-note">以下内容按类别暂存，未参与指纹比对。某些评分说明仍可能用于检查分界数字。</p>
+        <p class="detail-note">${esc(L('drop.note'))}</p>
         <ul class="drop-groups">${groupsHTML}</ul>
       </div>
     </details>`;
@@ -163,15 +190,12 @@ function droppedHTML(r) {
 
 function statsHTML(r) {
   const s = r.stats;
-  return `
-      <span>基础计分题<b>${s.N}</b></span>
-      <span>计入命中<b>${s.C}</b></span>
-      <span>逐字相同<b>${s.M}</b></span>
-      <span>措辞不同<b>${s.P}</b></span>
-      <span>未匹配行<b>${s.extra}</b></span>
-      <span>可疑配对<b>${s.suspect}</b></span>
-      <span>未作为题目参比<b>${s.dropped}</b></span>
-      <span>覆盖率<b>${s.cov}</b></span>`;
+  const pairs = [
+    ['stats.N', s.N], ['stats.C', s.C], ['stats.M', s.M], ['stats.P', s.P],
+    ['stats.extra', s.extra], ['stats.suspect', s.suspect], ['stats.dropped', s.dropped], ['stats.cov', s.cov]
+  ];
+  return pairs.map(([k, v]) => `
+      <span>${L(k)}<b>${v}</b></span>`).join('');
 }
 
 function aiHTML(r) {
@@ -181,43 +205,43 @@ function aiHTML(r) {
   return `
     <details class="ai" id="ai-card">
       <summary>
-        <span>AI 解读 · 仅供参考</span>
-        <span class="ai-state" id="ai-state">可选 · 未生成</span>
+        <span>${L('ai.summary')}</span>
+        <span class="ai-state" id="ai-state">${L('ai.state.idle')}</span>
       </summary>
       <div class="ai-body">
-        <p>只有你点「生成解读」才会发出请求。发出去的只有下面这份字段摘要：不含你贴的任何原文，不含题干片段，也不含行号。判定由上面的规则决定，AI 不会改动档位。</p>
+        <p>${esc(L('ai.intro'))}</p>
 
         <div class="ai-form">
           <div class="ai-field">
-            <label for="ai-provider">服务商</label>
+            <label for="ai-provider">${L('ai.provider')}</label>
             <select id="ai-provider">
-              ${Object.values(PROVIDERS).map(v => `<option value="${v.id}"${p.provider === v.id ? ' selected' : ''}>${esc(v.label)}${v.id === 'deepseek' ? '（api.deepseek.com）' : ''}</option>`).join('')}
+              ${Object.values(PROVIDERS).map(v => `<option value="${v.id}"${p.provider === v.id ? ' selected' : ''}>${esc(v.id === 'custom' ? L('ai.provider.custom') : v.label)}${v.id === 'deepseek' ? '（api.deepseek.com）' : ''}</option>`).join('')}
             </select>
-            <p class="ai-hint" id="ai-cors">${esc(PROVIDERS[p.provider]?.cors || '')}</p>
+            <p class="ai-hint" id="ai-cors">${esc(providerNote(p.provider, 'cors'))}</p>
           </div>
           <div class="ai-field" data-custom hidden>
-            <label for="ai-base">端点地址</label>
+            <label for="ai-base">${L('ai.base')}</label>
             <input id="ai-base" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-endpoint/v1" value="${esc(p.base)}">
           </div>
           <div class="ai-field" data-custom hidden>
-            <label for="ai-model">模型名</label>
+            <label for="ai-model">${L('ai.model')}</label>
             <input id="ai-model" type="text" autocomplete="off" spellcheck="false" placeholder="deepseek-chat" value="${esc(p.model)}">
           </div>
           <div class="ai-field">
-            <label for="ai-key">API Key</label>
+            <label for="ai-key">${L('ai.key')}</label>
             <input id="ai-key" type="password" autocomplete="off" spellcheck="false"
-              placeholder="${stored ? '本机已保存一个密钥，留空就用它' : PROVIDERS[p.provider]?.keyHint || ''}"
+              placeholder="${esc(stored ? L('ai.key.ph.saved') : providerNote(p.provider, 'keyHint'))}"
               value="${esc(ai.key)}">
-            <p class="ai-hint" id="ai-key-note">${stored ? '本页内存里再填一个，会先于本机保存的那个使用。' : '默认只在当前页面内存里使用，刷新即失效。'}</p>
+            <p class="ai-hint" id="ai-key-note">${esc(L(stored ? 'ai.key.note.saved' : 'ai.key.note.fresh'))}</p>
           </div>
           <div class="ai-field ai-check">
-            <label><input id="ai-remember" type="checkbox"${p.remember ? ' checked' : ''}> 记住密钥</label>
-            <p class="ai-hint">勾选后会存在本机浏览器，下次不用再填。这是纯静态页面，密钥保存在你本机，不是服务端托管；公用电脑不要勾。</p>
+            <label><input id="ai-remember" type="checkbox"${p.remember ? ' checked' : ''}> ${L('ai.remember')}</label>
+            <p class="ai-hint">${esc(L('ai.remember.note'))}</p>
           </div>
           <div class="ai-actions">
-            <button id="ai-go" class="btn btn-primary" type="button">生成解读</button>
-            <button id="ai-cancel" class="btn btn-quiet" type="button" hidden>取消</button>
-            <button id="ai-forget" class="btn btn-quiet" type="button"${stored ? '' : ' hidden'}>清除本机密钥</button>
+            <button id="ai-go" class="btn btn-primary" type="button">${L('ai.go')}</button>
+            <button id="ai-cancel" class="btn btn-quiet" type="button" hidden>${L('ai.cancel')}</button>
+            <button id="ai-forget" class="btn btn-quiet" type="button"${stored ? '' : ' hidden'}>${L('ai.forget')}</button>
           </div>
         </div>
 
@@ -225,7 +249,7 @@ function aiHTML(r) {
         <div class="ai-out" id="ai-out" hidden></div>
 
         <details class="payload-disclosure">
-          <summary>查看可出站字段</summary>
+          <summary>${L('ai.payload')}</summary>
           <pre class="payload">${esc(payload)}</pre>
         </details>
       </div>
@@ -249,7 +273,7 @@ function setAIStatus(text, tone = '') {
 function setAIButtons({ sending }) {
   const go = $('#ai-go');
   const cancel = $('#ai-cancel');
-  if (go) { go.disabled = sending; go.textContent = sending ? '生成中…' : '生成解读'; }
+  if (go) { go.disabled = sending; go.textContent = sending ? L('ai.go.sending') : L('ai.go'); }
   if (cancel) cancel.hidden = !sending;
 }
 
@@ -257,12 +281,13 @@ function renderAIOutput(text, model) {
   const out = $('#ai-out');
   if (!out) return;
   const paras = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
-  const when = new Date().toLocaleString('zh-CN', { hour12: false });
+  const locale = lang === 'zh' ? 'zh-CN' : 'en-GB';
+  const when = new Date().toLocaleString(locale, { hour12: false });
   out.innerHTML = `
     <div class="ai-answer">
       ${paras.map(s => `<p>${esc(s)}</p>`).join('')}
     </div>
-    <p class="ai-credit">本段由 ${esc(model)} 于 ${esc(when)} 生成，仅供参考，不构成医疗建议。判定与证据由规则层给出，未参与本次生成。</p>`;
+    <p class="ai-credit">${esc(L('ai.credit', { model, when }))}</p>`;
   out.hidden = false;
 }
 
@@ -282,14 +307,14 @@ function syncCustomFields() {
     field.hidden = !custom;
   }
   const cors = $('#ai-cors');
-  if (cors) cors.textContent = PROVIDERS[sel.value]?.cors || '';
+  if (cors) cors.textContent = providerNote(sel.value, 'cors');
   const key = $('#ai-key');
-  if (key) key.placeholder = readStoredKey() ? '本机已保存一个密钥，留空就用它' : (PROVIDERS[sel.value]?.keyHint || '');
+  if (key) key.placeholder = readStoredKey() ? L('ai.key.ph.saved') : providerNote(sel.value, 'keyHint');
 }
 
 async function runAI() {
   const r = ai.result;
-  if (!r) { setAIStatus('先完成一次核验，再生成解读。', 'warn'); return; }
+  if (!r) { setAIStatus(L('ai.status.need_result'), 'warn'); return; }
 
   const provider = $('#ai-provider')?.value || 'deepseek';
   const base = $('#ai-base')?.value || '';
@@ -301,7 +326,7 @@ async function runAI() {
   ai.prefs = { provider, base, model, remember };
 
   if (!apiKey) {
-    setAIStatus('还没有填写密钥，所以没有发出任何请求。上面的核验结果不受影响。', 'warn');
+    setAIStatus(L('ai.status.no_key'), 'warn');
     $('#ai-key')?.focus();
     return;
   }
@@ -316,8 +341,8 @@ async function runAI() {
   ai.controller = controller;
 
   setAIButtons({ sending: true });
-  setAIState('请求中');
-  setAIStatus(`正在请求 ${PROVIDERS[provider]?.label || provider}…`);
+  setAIState(L('ai.state.sending'));
+  setAIStatus(L('ai.status.sending', { provider: PROVIDERS[provider]?.label || provider }));
 
   try {
     const out = await explain({
@@ -325,27 +350,28 @@ async function runAI() {
       base,
       model,
       apiKey,
+      lang,
       preview: whitelistPreview(r),
       signal: controller.signal,
       onProgress: (n) => {
         if (myToken !== ai.token) return;
-        setAIStatus(`正在接收… 已收到 ${n} 字。`);
+        setAIStatus(L('ai.status.progress', { n }));
       }
     });
 
     if (myToken !== ai.token) return; // 晚到的旧响应，丢掉
     renderAIOutput(out.text, out.model);
-    setAIState('已生成 · 仅供参考', 'ok');
-    setAIStatus(`已生成 · ${out.model} · ${out.received} 字。判定未改变。`, 'ok');
+    setAIState(L('ai.state.ok'), 'ok');
+    setAIStatus(L('ai.status.done', { model: out.model, n: out.received }), 'ok');
   } catch (err) {
     if (myToken !== ai.token) return;
     const code = err?.code || 'unknown';
     if (code === 'aborted') {
-      setAIState('已取消');
-      setAIStatus('已取消，上面的核验结果不受影响。');
+      setAIState(L('ai.state.cancel'));
+      setAIStatus(L('ai.status.cancel'));
     } else {
-      setAIState('未生成', 'warn');
-      setAIStatus(`${err?.message || '请求没有完成。'} 上面的核验结果不受影响。`, 'warn');
+      setAIState(L('ai.state.warn'), 'warn');
+      setAIStatus(L('ai.status.fail', { msg: L(`err.${code}`) === `err.${code}` ? L('err.unknown') : L(`err.${code}`) }), 'warn');
     }
   } finally {
     if (myToken === ai.token) {
@@ -375,14 +401,14 @@ function bindAI() {
       writeStoredKey('');
       const forget = $('#ai-forget');
       if (forget) forget.hidden = true;
-      setAIStatus('已关闭记住，本机保存的密钥已清除。');
+      setAIStatus(L('ai.remember.off'));
     } else if (typed) {
       writeStoredKey(typed);
       const forget = $('#ai-forget');
       if (forget) forget.hidden = false;
-      setAIStatus('已记住，密钥存在本机浏览器，可随时清除。');
+      setAIStatus(L('ai.remember.on'));
     } else {
-      setAIStatus('勾选了记住，但输入框还是空的，所以没有存任何东西。', 'warn');
+      setAIStatus(L('ai.remember.empty'), 'warn');
     }
   });
   $('#ai-go')?.addEventListener('click', runAI);
@@ -390,8 +416,8 @@ function bindAI() {
     abortAI('用户点了取消。');
     ai.controller = null;
     setAIButtons({ sending: false });
-    setAIState('已取消');
-    setAIStatus('已取消，上面的核验结果不受影响。');
+    setAIState(L('ai.state.cancel'));
+    setAIStatus(L('ai.status.cancel'));
   });
   $('#ai-forget')?.addEventListener('click', () => {
     writeStoredKey('');
@@ -400,7 +426,7 @@ function bindAI() {
     if (key) key.value = '';
     const forget = $('#ai-forget');
     if (forget) forget.hidden = true;
-    setAIStatus('本机保存的密钥已清除。');
+    setAIStatus(L('ai.forgot'));
   });
 }
 
@@ -408,15 +434,15 @@ function render(r) {
   const host = $('#result');
   if (!r) { host.innerHTML = ''; return; }
   ai.result = r;
-  const blocks = renderBlocks(r);
+  const blocks = renderBlocks(r, lang);
   const rawByLine = new Map(r.kept_lines.map(l => [l.line, l.raw]));
   host.innerHTML = `
     <article class="res" data-v="${esc(r.verdict)}">
       ${headHTML({ ...blocks[0], basis: blocks[1].text })}
       <div class="res-content">${bodyHTML(blocks)}</div>
       <div class="rule-bottom">
-        <p>只核对这份材料与基准的文字差异，不代表对你个人状态的判断。<br>如果最近确实不太好，拨打 <a href="tel:12356">12356</a> 或联系身边的支持。</p>
-        <span class="line-check"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h7l3 3v9H4zM11 3v3h3M6.5 9h5M6.5 11.5h3.5"/></svg>文本核对 · 点选看证据</span>
+        <p>${L('res.bottom')}</p>
+        <span class="line-check"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h7l3 3v9H4zM11 3v3h3M6.5 9h5M6.5 11.5h3.5"/></svg>${L('res.bottom.mark')}</span>
       </div>
       <div class="res-details">${evidenceHTML(r)}${droppedHTML(r)}${aiHTML(r)}</div>
       <div class="stats-bar">${statsHTML(r)}</div>
@@ -426,7 +452,7 @@ function render(r) {
       const active = event.currentTarget || checkbox;
       const line = Number(active.dataset.showLine);
       for (const cell of host.querySelectorAll('[data-raw-line]')) {
-        if (Number(cell.dataset.rawLine) === line) cell.textContent = active.checked ? rawByLine.get(line) : '勾选此行，在本地显示原文';
+        if (Number(cell.dataset.rawLine) === line) cell.textContent = active.checked ? rawByLine.get(line) : L('ev.raw.placeholder');
       }
     });
   }
@@ -437,7 +463,7 @@ function run() {
   const host = $('#result');
   const text = $('#src').value;
   if (!text.trim()) {
-    setHint('先把题目贴进来，至少三行有题干的内容。', true);
+    setHint('hint.empty', null, true);
     abortAI('输入被清空。');
     render(null);
     $('#src').focus();
@@ -445,14 +471,43 @@ function run() {
   }
   abortAI('换了新的输入。');
   const r = analyze(text);
-  if (text.length > MAX || r.truncated) setHint(`文本超过 ${MAX} 字，本次只核对前 ${MAX} 字，可分段查看其他部分。`, true);
-  else setHint(r.verdict === 'E' ? '未找到足够的题目，可核对后重新粘贴。' : '核验完成。先看判定，再按需展开证据。');
+  if (text.length > MAX || r.truncated) setHint('hint.trunc', { max: MAX }, true);
+  else setHint(r.verdict === 'E' ? 'hint.e' : 'hint.ok');
   render(r);
   host.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// 静态文案按 data-i18n* 属性就地替换；没有这些属性的节点保持原样。
+// 用 querySelectorAll 前先判断存在，非浏览器环境（测试用的假 document）直接跳过。
+function applyStatic() {
+  const q = (sel) => (typeof document.querySelectorAll === 'function' ? document.querySelectorAll(sel) : []);
+  for (const el of q('[data-i18n]')) el.textContent = L(el.dataset.i18n);
+  for (const el of q('[data-i18n-html]')) el.innerHTML = L(el.dataset.i18nHtml);
+  for (const el of q('[data-i18n-ph]')) el.placeholder = L(el.dataset.i18nPh);
+  for (const el of q('[data-i18n-aria]')) el.setAttribute('aria-label', L(el.dataset.i18nAria));
+  if (document.documentElement) document.documentElement.lang = HTML_LANG[lang];
+  if (typeof document.title === 'string' || document.title === '') document.title = L('doc.title');
+  const btn = $('#lang');
+  if (btn) {
+    btn.textContent = lang === 'zh' ? 'EN' : '中文';
+    btn.setAttribute('aria-label', L('lang.toggle'));
+  }
+}
+
+function setLang(next) {
+  if (!LANGS.includes(next) || next === lang) return;
+  lang = next;
+  writeLang(lang);
+  applyStatic();
+  paintHint();
+  updateCounter();
+  // 已经出过结果就按新语言重画一次，输入框内容与按键状态都不动。
+  if (ai.result) render(ai.result);
+}
+
 function init() {
   const src = $('#src');
+  applyStatic();
   src.addEventListener('input', () => {
     updateCounter();
     if (src.value.length <= MAX && $('#hint').classList.contains('is-error')) setHint('');
@@ -461,7 +516,7 @@ function init() {
   $('#sample').addEventListener('click', () => {
     src.value = sampleText();
     updateCounter();
-    setHint('已填入：8 道 PHQ-9 题目和一行广告。可返回核对，或直接开始。');
+    setHint('hint.sample');
     src.focus({ preventScroll: true });
   });
   $('#clear').addEventListener('click', () => {
@@ -476,6 +531,7 @@ function init() {
   src.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
   });
+  $('#lang')?.addEventListener('click', () => setLang(lang === 'zh' ? 'en' : 'zh'));
   updateCounter();
 }
 
