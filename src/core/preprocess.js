@@ -20,6 +20,26 @@ export const REASON_TEXT = {
   short: '内容过短'
 };
 
+// 指导语经常和第一题挤在同一行：「在过去两周里，您有多少时候……？1. 做事时提不起劲……」
+// 整行按指导语丢掉会把第 1 题算成「没贴」，进而误判成删改。
+// 这里找出句中第一个「题号 + 标点」的位置，把它之后的部分当成题目行继续处理。
+// 只认标点后面紧跟的题号（「2周」「1-4 分」这类不会被当题号）。
+const INLINE_ITEM_RE = /[？?。！!；;，,\s](\d{1,2})\s*[.．、)）]\s*\S/g;
+
+export function inlineItemTail(line) {
+  INLINE_ITEM_RE.lastIndex = 0;
+  let m;
+  while ((m = INLINE_ITEM_RE.exec(line)) !== null) {
+    const start = m.index + 1;
+    if (start < 4) continue;                       // 行首的题号不算「挤在一起」
+    const tail = line.slice(start).trim();
+    if (tail.length < 8) continue;                 // 太短的多半是评分说明里的序号
+    if (!/\p{Script=Han}{2}/u.test(tail)) continue; // 题号后面得有实质文字
+    return tail;
+  }
+  return null;
+}
+
 // 返回命中的那一套选项标签（不是级数）：级数用来比对结构，
 // 标签本身用来判断「等级数相同但措辞被换掉了」。
 function detectOptionSet(simp) {
@@ -46,6 +66,8 @@ export function preprocess(text) {
   for (const { line, raw } of rawLines) {
     if (!raw.trim()) continue;
     const simp = softClean(raw);
+    // 指导语与第 1 题同一行时，切出题号之后的部分继续当题目用，不整行丢弃。
+    let content = simp;
 
     const set = detectOptionSet(simp);
     if (set) {
@@ -55,11 +77,15 @@ export function preprocess(text) {
 
     const noise = NOISE.find(n => n.re.test(simp));
     if (noise) {
-      dropped.push({ line, raw, reason: noise.code });
-      continue;
+      const tail = noise.code === 'instruction' ? inlineItemTail(simp) : null;
+      if (!tail) {
+        dropped.push({ line, raw, reason: noise.code });
+        continue;
+      }
+      content = tail;
     }
 
-    const { no, rest } = splitLeadingNumber(simp);
+    const { no, rest } = splitLeadingNumber(content);
     if (no) numberedLines.push({ line, no });
 
     const body = stripOptions(rest, OPTION_LABELS);
@@ -68,7 +94,7 @@ export function preprocess(text) {
       dropped.push({ line, raw, reason: 'short' });
       continue;
     }
-    lines_kept.push({ line, raw, simp, no, norm });
+    lines_kept.push({ line, raw, simp: content, no, norm });
   }
 
   // 同一份文本里偶尔会有个别行写法不同，取票数最高的等级；平票时取级数高的那个。

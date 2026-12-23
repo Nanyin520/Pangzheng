@@ -164,6 +164,32 @@ for (const fx of FIXTURES) {
   ok(a.verdict === b.verdict, 'T02a/T02b 档位必须相同', `${a.verdict} vs ${b.verdict}`);
 }
 
+// ---- 排版鲁棒性：同一份标准量表，只是排版写法不同，不能判成 E / C ----
+// 这几条来自线上排查：圈号、分值后缀、常见选项措辞、指导语与第一题同行，
+// 都曾让一份逐字标准文本被判成「无法识别」或「删改」。
+{
+  const phq = SCALES.find(s => s.scale_id === 'phq9');
+  const who5 = SCALES.find(s => s.scale_id === 'who5');
+  const mk = (scale, opt) => scale.items.map(i => `${i.no}. ${i.text} ${opt}`).join('\n');
+  const variants = {
+    '选项带圈号': mk(phq, '① 完全不会 ② 好几天 ③ 一半以上的天数 ④ 几乎每天'),
+    '选项后带分值': mk(phq, '完全不会(0) 好几天(1) 一半以上的天数(2) 几乎每天(3)'),
+    '选项措辞「一半以上时间」': mk(phq, '完全不会 好几天 一半以上时间 几乎每天'),
+    '选项措辞「每天都」': mk(phq, '完全不会 好几天 一半以上的天数 每天都'),
+    'WHO-5 常见六档措辞': mk(who5, '全部时间 大部分时间 超过一半时间 不到一半时间 小部分时间 没有'),
+    '指导语与第一题同行': '在过去两周里，您有多少时候受到以下问题的困扰？' + mk(phq, '完全不会 好几天 一半以上的天数 几乎每天')
+  };
+  for (const [name, input] of Object.entries(variants)) {
+    const r = analyze(input);
+    ok(r.verdict === 'A', `排版：${name} 不得判成 E/C`,
+      `实际 ${r.verdict}，C=${r.stats.C}/${r.stats.N}，丢弃=${r.stats.dropped}`);
+    ok(r.stats.C === r.stats.N, `排版：${name} 应认全题目`, `${r.stats.C}/${r.stats.N}`);
+  }
+  const merged = analyze(variants['指导语与第一题同行']);
+  ok(merged.missing_items.length === 0, '排版：指导语同行不得报缺失', JSON.stringify(merged.missing_items));
+  ok(merged.attribution === 'n/a', '排版：指导语同行不得把责任归到用户没贴全', merged.attribution);
+}
+
 // ---- AI 边界：白名单里不能出现任何原文 ----
 {
   const r = analyze(FIXTURES.find(f => f.id === 'T01').input);
@@ -174,6 +200,9 @@ for (const fx of FIXTURES) {
   ok(!payload.includes('饥饿') && !payload.includes('raw'), 'AI 白名单不得带 raw 字段', '');
 
   ok(checkOutput('这段文字里缺第 9 题，可以带着这个问题去问专业的人。').ok, 'AI 检查：正常文本应通过', '');
+  ok(checkOutput('第三题的措辞值得关注，和标准版不完全一样。').ok, 'AI 检查：「值得关注」不得误判为引流', '');
+  ok(checkOutput('如果最近状态不好，请关注情绪变化。').ok, 'AI 检查：「请关注情绪」不得误判为引流', '');
+  ok(!checkOutput('记得关注我们').ok, 'AI 检查：号召关注应拦截', '');
   ok(!checkOutput('不 要 关 注 我们').ok, 'AI 检查：插空格的引流词应拦截', '');
   ok(!checkOutput('建议你去关注一下').ok, 'AI 检查：裸引流词应拦截', '');
   ok(!checkOutput('你患有抑郁症').ok, 'AI 检查：对个人下判断应拦截', '');

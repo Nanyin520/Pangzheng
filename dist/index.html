@@ -496,9 +496,11 @@ const OPTIONS_4 = [
 // 含单字「是 / 否」是为了识别三级选项版本（T10）；剥离时有前缀长度与前缀结尾的双重护栏。
 // 这里是「所有已知量表选项标签」的并集：剥离发生在还不知道是哪份量表的时候。
 const OPTION_LABELS = [
-  '超过一半以上时间', '少于一半以上时间', '一半以上的天数', '一半以上的时间', '大部分时间', '小部分时间',
+  '超过一半以上时间', '少于一半以上时间', '超过一半的时间', '不到一半的时间',
+  '少于一半的时间', '超过一半时间', '不到一半时间', '少于一半时间',
+  '一半以上的天数', '一半以上的时间', '一半以上时间', '一半的时间', '大部分时间', '小部分时间',
   '一半以上',
-  '完全不会', '完全没有', '好几天', '几乎每天',
+  '完全不会', '完全没有', '好几天', '有几天', '几乎每天', '每天都',
   '所有时间', '有些时候', '几乎没有', '全部时间', '一部分时间',
   '不清楚', '总是', '从不', '偶尔', '经常', '有时', '很少',
   '一直', '没有', '无',
@@ -1173,7 +1175,11 @@ function softClean(s) {
     .trim();
 }
 
-const SEPARATOR_RE = /^[\s/|·、，,;；:：]*$/;
+// 选项之后到行尾常常还跟着东西：圈号（①）、分值「（0/1/2/3分）」、句点。
+// 这些都属于「排版」，不是选项之外的新内容，因此也算分隔符。
+// 反过来说：这里只放行数字、圈号、括号与标点，放行汉字就会把正文吃进选项。
+const SEPARATOR_RE = /^[\s/|·、，,;；:：.。\-—–~()（）\[\]【】「」《》<>0-9０-９①-⑳⑴-⒇分点项]*$/;
+const SEPARATOR_TAIL_RE = /[\s①-⑳⑴-⒇·、，,;；:：.。\-—–~]+$/;
 const DANGLING_END_RE = /[或和与及、，,—\-–~\/]$/;
 
 /**
@@ -1220,7 +1226,8 @@ function stripOptions(text, labels) {
     const st = states[i];
     const enough = st.consumed >= 3 || (st.consumed >= 2 && st.maxLen >= 3);
     if (!enough) continue;
-    const prefix = text.slice(0, st.cut).trim();
+    // 切下来的正文末尾常挂着一个选项前的圈号或分隔符，一并去掉
+    const prefix = text.slice(0, st.cut).trim().replace(SEPARATOR_TAIL_RE, '');
     if (prefix.length < 6) continue;
     if (DANGLING_END_RE.test(prefix)) continue;
     return prefix;
@@ -1229,22 +1236,25 @@ function stripOptions(text, labels) {
 }
 
 // 行首题号提取：返回 { no, rest }
+// 圈号（①②③…）在转载里既是题号也是选项序号，按码位换算成 1–20。
+const CIRCLED_START = 0x2460;
 function splitLeadingNumber(line) {
   const patterns = [
     /^\s*第\s*(\d{1,2})\s*[题、.．:：)）]?\s*/,
     /^\s*[（(]\s*(\d{1,2})\s*[）)]\s*/,
     /^\s*(\d{1,2})\s*[.．、:：)）]\s*/,
-    /^\s*([一二三四五六七八九十]{1,3})\s*[、.．]\s*/
+    /^\s*([一二三四五六七八九十]{1,3})\s*[、.．]\s*/,
+    /^\s*([①-⑳])\s*[.．、:：)）]?\s*/
   ];
   for (const re of patterns) {
     const m = line.match(re);
-    if (m) {
-      const raw = m[1];
-      const no = /^\d+$/.test(raw)
-        ? Number(raw)
-        : '一二三四五六七八九十'.indexOf(raw) + 1 || null;
-      return { no: no || null, rest: line.slice(m[0].length) };
-    }
+    if (!m) continue;
+    const raw = m[1];
+    let no;
+    if (/^\d+$/.test(raw)) no = Number(raw);
+    else if (/^[①-⑳]$/.test(raw)) no = raw.charCodeAt(0) - CIRCLED_START + 1;
+    else no = '一二三四五六七八九十'.indexOf(raw) + 1 || null;
+    return { no: no || null, rest: line.slice(m[0].length) };
   }
   return { no: null, rest: line };
 }
@@ -1419,6 +1429,26 @@ const REASON_TEXT = {
   short: '内容过短'
 };
 
+// 指导语经常和第一题挤在同一行：「在过去两周里，您有多少时候……？1. 做事时提不起劲……」
+// 整行按指导语丢掉会把第 1 题算成「没贴」，进而误判成删改。
+// 这里找出句中第一个「题号 + 标点」的位置，把它之后的部分当成题目行继续处理。
+// 只认标点后面紧跟的题号（「2周」「1-4 分」这类不会被当题号）。
+const INLINE_ITEM_RE = /[？?。！!；;，,\s](\d{1,2})\s*[.．、)）]\s*\S/g;
+
+function inlineItemTail(line) {
+  INLINE_ITEM_RE.lastIndex = 0;
+  let m;
+  while ((m = INLINE_ITEM_RE.exec(line)) !== null) {
+    const start = m.index + 1;
+    if (start < 4) continue;                       // 行首的题号不算「挤在一起」
+    const tail = line.slice(start).trim();
+    if (tail.length < 8) continue;                 // 太短的多半是评分说明里的序号
+    if (!/\p{Script=Han}{2}/u.test(tail)) continue; // 题号后面得有实质文字
+    return tail;
+  }
+  return null;
+}
+
 // 返回命中的那一套选项标签（不是级数）：级数用来比对结构，
 // 标签本身用来判断「等级数相同但措辞被换掉了」。
 function detectOptionSet(simp) {
@@ -1445,6 +1475,8 @@ function preprocess(text) {
   for (const { line, raw } of rawLines) {
     if (!raw.trim()) continue;
     const simp = softClean(raw);
+    // 指导语与第 1 题同一行时，切出题号之后的部分继续当题目用，不整行丢弃。
+    let content = simp;
 
     const set = detectOptionSet(simp);
     if (set) {
@@ -1454,11 +1486,15 @@ function preprocess(text) {
 
     const noise = NOISE.find(n => n.re.test(simp));
     if (noise) {
-      dropped.push({ line, raw, reason: noise.code });
-      continue;
+      const tail = noise.code === 'instruction' ? inlineItemTail(simp) : null;
+      if (!tail) {
+        dropped.push({ line, raw, reason: noise.code });
+        continue;
+      }
+      content = tail;
     }
 
-    const { no, rest } = splitLeadingNumber(simp);
+    const { no, rest } = splitLeadingNumber(content);
     if (no) numberedLines.push({ line, no });
 
     const body = stripOptions(rest, OPTION_LABELS);
@@ -1467,7 +1503,7 @@ function preprocess(text) {
       dropped.push({ line, raw, reason: 'short' });
       continue;
     }
-    lines_kept.push({ line, raw, simp, no, norm });
+    lines_kept.push({ line, raw, simp: content, no, norm });
   }
 
   // 同一份文本里偶尔会有个别行写法不同，取票数最高的等级；平票时取级数高的那个。
@@ -2057,7 +2093,9 @@ const BANNED = [
   { re: /你(患有|得了|确诊|属于.{0,6}(抑郁|焦虑|障碍|症))/, reason: '对用户本人下了判断' },
   { re: /你有(抑郁|焦虑|障碍|病)|你很可能/, reason: '对用户本人下了判断' },
   { re: /购买|私信|扫码|加微信|领取|优惠|下单/, reason: '出现引流或售卖引导' },
-  { re: /关注(?!自己|你的|您|情绪|身体|睡眠|感受|变化|健康)/, reason: '出现引流或售卖引导' },
+  // 「关注」本身是正常词（「这一点值得关注」「请关注情绪变化」），只拦带引流指向的组合：
+  // 关注 + 一下/我们/本号/公众号/后/领取 这类动作，或「记得关注」「欢迎关注」这种光秃秃的号召。
+  { re: /关注(一下|我们|我|本号|公众号|号|账号|主页|即可|领取|回复|后|并|订阅|获取)|(记得|欢迎|别忘了|关注后)关注/, reason: '出现引流或售卖引导' },
   { re: /包治|百分百|保证(能|可)?(治|好|见效)/, reason: '出现疗效承诺' }
 ];
 
@@ -3116,6 +3154,7 @@ Object.defineProperty(ns, 'sim', { get: () => sim });
 Object.defineProperty(ns, 'levelOf', { get: () => levelOf });
 Object.defineProperty(ns, 'matchItems', { get: () => matchItems });
 Object.defineProperty(ns, 'REASON_TEXT', { get: () => REASON_TEXT });
+Object.defineProperty(ns, 'inlineItemTail', { get: () => inlineItemTail });
 Object.defineProperty(ns, 'preprocess', { get: () => preprocess });
 Object.defineProperty(ns, 'VERDICT_TEXT', { get: () => VERDICT_TEXT });
 Object.defineProperty(ns, 'scanScoring', { get: () => scanScoring });

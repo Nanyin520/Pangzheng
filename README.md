@@ -47,7 +47,7 @@
 ```powershell
 # 1) 直接用：下载 dist/index.html，双击用浏览器打开
 # 2) 改代码后重新打包（Node 22+）
-npm test          # 规则层 27 条用例 + 文案层 + AI 层 + DOM 冒烟
+npm test          # 规则层 27 条用例 + 排版鲁棒性 + 文案层 + AI 层 + DOM 冒烟
 node build.mjs    # 生成 dist/index.html（单文件，双击可用）
 node serve.mjs    # 开发调试：http://localhost:8080/ui/index.html
 ```

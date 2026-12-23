@@ -1,6 +1,6 @@
 {
   "name": "xinli-yanzhen",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "description": "心理测评验真：文本指纹比对 + 可举证差异清单（规则层），界面中英双语",

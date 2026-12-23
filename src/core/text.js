@@ -47,7 +47,11 @@ export function softClean(s) {
     .trim();
 }
 
-const SEPARATOR_RE = /^[\s/|·、，,;；:：]*$/;
+// 选项之后到行尾常常还跟着东西：圈号（①）、分值「（0/1/2/3分）」、句点。
+// 这些都属于「排版」，不是选项之外的新内容，因此也算分隔符。
+// 反过来说：这里只放行数字、圈号、括号与标点，放行汉字就会把正文吃进选项。
+const SEPARATOR_RE = /^[\s/|·、，,;；:：.。\-—–~()（）\[\]【】「」《》<>0-9０-９①-⑳⑴-⒇分点项]*$/;
+const SEPARATOR_TAIL_RE = /[\s①-⑳⑴-⒇·、，,;；:：.。\-—–~]+$/;
 const DANGLING_END_RE = /[或和与及、，,—\-–~\/]$/;
 
 /**
@@ -94,7 +98,8 @@ export function stripOptions(text, labels) {
     const st = states[i];
     const enough = st.consumed >= 3 || (st.consumed >= 2 && st.maxLen >= 3);
     if (!enough) continue;
-    const prefix = text.slice(0, st.cut).trim();
+    // 切下来的正文末尾常挂着一个选项前的圈号或分隔符，一并去掉
+    const prefix = text.slice(0, st.cut).trim().replace(SEPARATOR_TAIL_RE, '');
     if (prefix.length < 6) continue;
     if (DANGLING_END_RE.test(prefix)) continue;
     return prefix;
@@ -103,22 +108,25 @@ export function stripOptions(text, labels) {
 }
 
 // 行首题号提取：返回 { no, rest }
+// 圈号（①②③…）在转载里既是题号也是选项序号，按码位换算成 1–20。
+const CIRCLED_START = 0x2460;
 export function splitLeadingNumber(line) {
   const patterns = [
     /^\s*第\s*(\d{1,2})\s*[题、.．:：)）]?\s*/,
     /^\s*[（(]\s*(\d{1,2})\s*[）)]\s*/,
     /^\s*(\d{1,2})\s*[.．、:：)）]\s*/,
-    /^\s*([一二三四五六七八九十]{1,3})\s*[、.．]\s*/
+    /^\s*([一二三四五六七八九十]{1,3})\s*[、.．]\s*/,
+    /^\s*([①-⑳])\s*[.．、:：)）]?\s*/
   ];
   for (const re of patterns) {
     const m = line.match(re);
-    if (m) {
-      const raw = m[1];
-      const no = /^\d+$/.test(raw)
-        ? Number(raw)
-        : '一二三四五六七八九十'.indexOf(raw) + 1 || null;
-      return { no: no || null, rest: line.slice(m[0].length) };
-    }
+    if (!m) continue;
+    const raw = m[1];
+    let no;
+    if (/^\d+$/.test(raw)) no = Number(raw);
+    else if (/^[①-⑳]$/.test(raw)) no = raw.charCodeAt(0) - CIRCLED_START + 1;
+    else no = '一二三四五六七八九十'.indexOf(raw) + 1 || null;
+    return { no: no || null, rest: line.slice(m[0].length) };
   }
   return { no: null, rest: line };
 }
